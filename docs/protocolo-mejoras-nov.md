@@ -148,3 +148,12 @@ Es anterior a correr el bronce. El usuario aprobó el plan de la semana el
   cuánto cuesta; tope de US$3.5 entre los tres jueces.
 - **Qué no se hace:** no hay corrida con solo el texto ni con solo la capa,
   ni variantes de las reglas de la capa después de ver el contraste.
+
+**El jurado de la desviación 3 (27-nov, antes de lanzarlo).** La hoja a una
+oración por arista tiene 13 065: 10 822 heredan veredicto de la corrida 27
+y 2 243 no. Juzgarlas todas costaba unos US$4.1, más que el tope escrito.
+El usuario eligió juzgar **solo las oraciones de las 1 765 aristas que la
+corrida 27 no tenía** (1 415 llamadas por juez, unos US$3.3), con el mismo
+tope de US$3.5 (gpt-oss-120b 1.32, gpt-oss-20b 0.80, Qwen3-235B 1.38). Las
+478 aristas que ya estaban y ahora sostiene otra oración quedan sin
+veredicto y se reportan aparte como «no juzgadas», no como «sin respaldo».
