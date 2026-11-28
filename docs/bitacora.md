@@ -34,10 +34,25 @@ Desviación 3 de `docs/protocolo-mejoras-nov.md`, escrita antes de correr.
 | Siempre activa en esas filas | 291 de 387 | 326 de 431 |
 - Como entraron juntos el texto y la capa, los 56 puntos de filas no se
   atribuyen a uno solo.
-- **Jurado:** sin correr. La hoja a una oración por arista tiene 13 065;
-  10 822 heredan veredicto de la corrida 27 y 2 243 están por juzgar (1 786
-  llamadas por juez, unos US$4.1), más que el tope de US$3.5 de la
-  desviación 3. Se le pregunta al usuario.
+- **Jurado** (el usuario eligió juzgar solo las aristas nuevas; anotado en
+  el protocolo antes de lanzarlo): 1 765 oraciones, 1 415 llamadas por juez.
+  Sí 480, no 1 240, dudoso 44, una abstención. **Gasto US$3.28**
+  (gpt-oss-120b 1.2422, gpt-oss-20b 0.7261, Qwen3-235B 1.3157), dentro de
+  los US$3.5. Total de la nube: unos US$42.8 de US$45.
+- Hoja vigente a 2 por arista: 19 156 oraciones; 1 770 nuevas, 12 758
+  heredadas y 4 628 sin juzgar. Por arista solo quedan 205 sin ningún
+  juicio: las demás tienen otra oración ya juzgada.
+- **Niveles:** alta 2 185, media 1 033, al revés 841, sin respaldo 9 006
+  (incluye las 205 sin juicio). En la 27: 2 009, 902, 769 y 7 763.
+- **Contra la base**, las 1 560 filas:
+
+| | Aristas | Dirigidas | Signo de acuerdo |
+|---|---|---|---|
+| Corrida 29, alta | 2 185 | 480 (30.8 %) | 272 de 317 |
+| Corrida 29, alta y media | 3 218 | 591 (37.9 %) | 307 de 364 |
+| Corrida 27, alta / alta y media | 2 009 / 2 911 | 465 / 565 | — |
+
+  La alta es 17 % de la red y trae 61 % de lo que se recupera (480 de 793).
 
 ---
 
