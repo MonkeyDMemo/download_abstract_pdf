@@ -8,6 +8,39 @@ Para el detalle técnico de cada punto está
 
 ---
 
+## 27 de noviembre de 2026 (noche) — la corrida 29: más PDF y la capa de alias
+
+Desviación 3 de `docs/protocolo-mejoras-nov.md`, escrita antes de correr.
+
+- **Texto.** El segundo reintento trajo 288 PDF (`v0-agosto` sin texto
+  completo: de 816 a 666). Se convirtieron sin errores; el bronce lee texto
+  de PDF en 742 artículos sin XML (eran 592).
+- **Corrida 29 del bronce** (`--con-pdf --alias-adicionales`, método
+  `baseline-deterministico+pdf+alias`) y flujo completo con las
+  predicciones de la corrida 27 (22:17–22:48, todos los pasos `ok`). La
+  corrida 28 no es de este trabajo.
+- **Red:** 13 065 aristas (11 443 en la 27): 1 765 nuevas y 143 que se van.
+  De las nuevas, 1 036 tienen en un extremo un gen que solo nombra la capa.
+- **Contraste en el servidor** (`3836d60`, una sola vez), las 1 560 filas
+  «sin BioBERT»:
+
+| | Corrida 27 | Corrida 29 |
+|---|---|---|
+| Dirigidas | 737 (47.2 %) | **793 (50.8 %)** |
+| Cualquier dirección | 770 | 826 |
+| Techo (regla a con expansión, mismas 1 560 filas) | 820 (52.6 %) | 887 (56.9 %) |
+| Regla b (oración del artículo citado) | 337 | 371 |
+| Signo de acuerdo | 335 de 387 | 369 de 431 |
+| Siempre activa en esas filas | 291 de 387 | 326 de 431 |
+- Como entraron juntos el texto y la capa, los 56 puntos de filas no se
+  atribuyen a uno solo.
+- **Jurado:** sin correr. La hoja a una oración por arista tiene 13 065;
+  10 822 heredan veredicto de la corrida 27 y 2 243 están por juzgar (1 786
+  llamadas por juez, unos US$4.1), más que el tope de US$3.5 de la
+  desviación 3. Se le pregunta al usuario.
+
+---
+
 ## 27 de noviembre de 2026 — plan de la semana y lo primero que salió
 
 El servicio tiene una semana más, hasta el miércoles 2 de diciembre por la
