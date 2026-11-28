@@ -245,7 +245,7 @@ class PruebasExportar(unittest.TestCase):
 
         for objeto, nombre, valor in (
                 (cli, "log", lambda m: None),
-                (I, "cargar_lexico", lambda: {}),
+                (I, "cargar_lexico", lambda alias_adicionales=False: {}),
                 (I, "cargar_locus_tags", lambda: {}),
                 (V.Vocabulario, "cargar", lambda: vocab),
                 (I, "identificar", identificar),

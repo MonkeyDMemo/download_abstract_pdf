@@ -951,7 +951,8 @@ def _registro(fila, huella, par, modelo, version_spacy):
 
 
 def ejecutar(entrada_csv, salida_jsonl, limite=None, log=lambda m: None,
-             lex=None, nlp=None, vocab_signos=None, lote=256):
+             lex=None, nlp=None, vocab_signos=None, lote=256,
+             alias_adicionales=False):
     """Recorre el CSV de candidatas y escribe una línea JSON por (oración,
     par no ordenado). Devuelve los conteos.
 
@@ -968,7 +969,7 @@ def ejecutar(entrada_csv, salida_jsonl, limite=None, log=lambda m: None,
     max_menciones = _identificar.MAX_MENCIONES
     if lex is None:
         log("Cargando el diccionario PAO1...")
-        lex = _identificar.cargar_lexico()
+        lex = _identificar.cargar_lexico(alias_adicionales)
     if vocab_signos is None:
         vocab_signos = cargar_signos()
     if nlp is None:

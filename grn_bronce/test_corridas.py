@@ -113,7 +113,7 @@ class PruebasRehacer(unittest.TestCase):
                                       evidencia=[1], contexto=[1])
         for objeto, nombre, valor in (
                 (cli, "log", lambda m: None),
-                (I, "cargar_lexico", lambda: {}),
+                (I, "cargar_lexico", lambda alias_adicionales=False: {}),
                 (I, "cargar_locus_tags", lambda: {}),
                 (V.Vocabulario, "cargar", lambda: vocab)):
             p = mock.patch.object(objeto, nombre, valor)

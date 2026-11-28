@@ -71,7 +71,7 @@ def _rel(ruta):
 def cmd_pares(args):
     from grn_verificacion import puente
     puente.construir_pares(args.bronce, args.carpeta, limite=args.limite,
-                           log=log)
+                           log=log, alias_adicionales=args.alias_adicionales)
     return 0
 
 
@@ -1059,6 +1059,11 @@ def main(argv=None):
                     help="CSV de oraciones candidatas del bronce.")
     pa.add_argument("--carpeta", required=True)
     pa.add_argument("--limite", type=int, default=None)
+    pa.add_argument("--alias-adicionales", action="store_true",
+                    dest="alias_adicionales",
+                    help="El diccionario con la capa de alias adicionales "
+                         "(grn_bronce/alias.py): va con una corrida del "
+                         "bronce que la usó.")
     pa.set_defaults(func=cmd_pares)
 
     bb = sub.add_parser("biobert", help="Clasificar los pares con BioBERT.")

@@ -371,11 +371,33 @@ class PruebasPlanReal(unittest.TestCase):
             with io.open(os.path.join(self.modelo, nombre), "w") as f:
                 f.write("x")
 
-    def ctx(self, forzar=(), datos=None, rehacer_operones=False):
+    def ctx(self, forzar=(), datos=None, rehacer_operones=False,
+            alias_adicionales=False):
         estado = {"archivos": {"candidatas": "c.csv"}, "pasos": {}}
         return flujo._Contexto(self.tmp.name, 4, datos, self.modelo,
                                sys.executable, sys.executable, [], None,
-                               rehacer_operones, estado, forzar)
+                               rehacer_operones, estado, forzar,
+                               alias_adicionales=alias_adicionales)
+
+    def test_la_capa_de_alias_va_a_los_pasos_que_buscan_menciones(self):
+        for paso in ("pares", "sintaxis"):
+            sin = flujo._plan(self.ctx(), paso)
+            con = flujo._plan(self.ctx(alias_adicionales=True), paso)
+            # Sin la capa, el plan de siempre: las carpetas viejas no se
+            # rehacen.
+            self.assertEqual(sin["parametros"], {"limite": None}, paso)
+            self.assertNotIn("--alias-adicionales", sin["comandos"][0][0])
+            self.assertNotIn(flujo.ALIAS, sin["entradas"])
+            self.assertEqual(con["parametros"],
+                             {"limite": None, "alias_adicionales": True})
+            self.assertEqual(con["comandos"][0][0],
+                             sin["comandos"][0][0] + ["--alias-adicionales"])
+            self.assertIn(flujo.ALIAS, con["entradas"])
+        # Los demás no buscan menciones y no cambian.
+        for paso in ("bronce", "biobert", "red"):
+            self.assertEqual(flujo._plan(self.ctx(), paso)["parametros"],
+                             flujo._plan(self.ctx(alias_adicionales=True),
+                                         paso)["parametros"], paso)
 
     def _operones(self, existe, **kw):
         """El plan del paso operones con `operones_base.tsv` parchado: el

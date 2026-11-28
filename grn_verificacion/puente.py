@@ -237,13 +237,18 @@ def pares_de_candidatas(filas, lex, locus, catalogo=None,
     return candidatos, informe
 
 
-def construir_pares(ruta_candidatas, carpeta, limite=None, log=_nada):
-    """Lee el CSV del bronce, arma los pares y escribe `pares.jsonl`."""
+def construir_pares(ruta_candidatas, carpeta, limite=None, log=_nada,
+                    alias_adicionales=False):
+    """Lee el CSV del bronce, arma los pares y escribe `pares.jsonl`.
+
+    `alias_adicionales` carga el diccionario con la capa de
+    `grn_bronce/alias.py`; va con una corrida del bronce que la usó, porque
+    las menciones de cada oración se vuelven a buscar aquí."""
     from grn_bronce import identificar, operones
     log("Leyendo las candidatas del bronce...")
     filas = leer_candidatas(ruta_candidatas)
     log("  %d oraciones candidatas" % len(filas))
-    lex = identificar.cargar_lexico()
+    lex = identificar.cargar_lexico(alias_adicionales)
     locus = identificar.cargar_locus_tags()
     catalogo = operones.Catalogo.cargar(operones.RUTA_POR_OMISION)
     candidatos, informe = pares_de_candidatas(filas, lex, locus, catalogo,
@@ -262,6 +267,10 @@ def construir_pares(ruta_candidatas, carpeta, limite=None, log=_nada):
         "operones_pao1.tsv": procedencia.huella_texto(
             operones.RUTA_POR_OMISION),
     }
+    if alias_adicionales:
+        from grn_bronce import alias
+        informe["huellas"]["alias_adicionales.tsv"] = \
+            procedencia.huella_texto(alias.RUTA)
     informe["limite"] = limite
     escribir_json(os.path.join(carpeta, "pares_informe.json"), informe)
     log("  %d pares en %d oraciones -> %s" % (

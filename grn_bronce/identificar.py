@@ -70,6 +70,24 @@ METODO = "baseline-deterministico"
 # XML, y entonces su `fuente_texto` es 'pdf'.
 METODO_CON_PDF = METODO + "+pdf"
 
+# Con la capa de alias adicionales (`grn_bronce/alias.py`, `exportar
+# --alias-adicionales`) el diccionario reconoce más nombres, así que es otro
+# método por la misma razón que el PDF: no empata ni borra las corridas sin
+# la capa, que son las ya medidas. Quien lee una corrida (el flujo) sabe por
+# el sufijo si tiene que cargar el mismo diccionario.
+SUFIJO_ALIAS = "+alias"
+
+
+def metodo(con_pdf=False, alias_adicionales=False):
+    """El método de una corrida del bronce con esas opciones."""
+    m = METODO_CON_PDF if con_pdf else METODO
+    return m + SUFIJO_ALIAS if alias_adicionales else m
+
+
+def usa_alias(metodo_de_la_corrida):
+    """Si una corrida se identificó con la capa de alias adicionales."""
+    return (metodo_de_la_corrida or "").endswith(SUFIJO_ALIAS)
+
 # Dónde deja `grn_pdf` sus `.txt`, bajo la raíz de datos.
 CARPETA_PDF_TXT = os.path.join("fulltext", "pdf_txt")
 
@@ -90,7 +108,7 @@ MAX_MENCIONES = 8
 SECCIONES_FUERA = frozenset(["excluir"])
 
 
-def recursos_de_la_identificacion():
+def recursos_de_la_identificacion(alias_adicionales=False):
     """{nombre: ruta} de todo lo que la identificación lee del disco.
 
     Es la lista que se sella en `parametros` de cada corrida. Sin ella, una
@@ -105,14 +123,17 @@ def recursos_de_la_identificacion():
              "secciones.tsv": _texto.RUTA_SECCIONES}
     for nombre, _columnas in _vocab.VOCABULARIOS:
         rutas[nombre] = os.path.join(_vocab.RECURSOS, nombre)
+    if alias_adicionales:
+        from grn_bronce import alias as _alias
+        rutas["alias_adicionales.tsv"] = _alias.RUTA
     return rutas
 
 
-def huellas_de_recursos():
+def huellas_de_recursos(alias_adicionales=False):
     """{nombre: huella} de los recursos, con los saltos de línea normalizados:
     un checkout con CRLF y otro con LF del mismo archivo dan la misma."""
-    return dict((n, _procedencia.huella_texto(r))
-                for n, r in sorted(recursos_de_la_identificacion().items()))
+    return dict((n, _procedencia.huella_texto(r)) for n, r in sorted(
+        recursos_de_la_identificacion(alias_adicionales).items()))
 
 
 def recursos_cambiados(anteriores, actuales):
@@ -169,11 +190,55 @@ def sello_textos_pdf(textos):
     return {"documentos": len(textos), "huella": h.hexdigest()[:16]}
 
 
-def cargar_lexico():
-    """El diccionario PAO1, desde los recursos versionados del bronce."""
+def cargar_lexico(alias_adicionales=False):
+    """El diccionario PAO1, desde los recursos versionados del bronce.
+
+    Con `alias_adicionales`, también los nombres de la capa de
+    `grn_bronce/alias.py` (`agregar_alias`). Sin ella es exactamente el de
+    siempre."""
     from lexico import Lexico
     rutas = recursos_de_la_identificacion()
-    return Lexico.cargar(rutas["genes_pao1.tsv"], rutas["operones_pao1.tsv"])
+    lex = Lexico.cargar(rutas["genes_pao1.tsv"], rutas["operones_pao1.tsv"])
+    if alias_adicionales:
+        from grn_bronce import alias as _alias
+        agregar_alias(lex, _alias.leer(), ids_por_locus())
+    return lex
+
+
+def ids_por_locus():
+    """{locus_tag: id canónico}: el inverso de `cargar_locus_tags`."""
+    return dict((lt, idc) for idc, lt in cargar_locus_tags().items())
+
+
+def agregar_alias(lex, filas, idc_de):
+    """Registra en `lex` los alias de la capa, cada uno en sus dos escrituras
+    exactas (`alias.formas`) y con el id canónico de su gen. Devuelve cuántas
+    superficies agregó.
+
+    `etapa2/lexico.py` está congelado y no sabe de la capa: se usa su
+    `_registrar` con `sensible=True`, que es como guarda las superficies que
+    exigen su escritura exacta. Una superficie que ya resuelve a otra entidad
+    no se registra: es ValueError, porque `_registrar` la volvería ambigua y
+    el léxico dejaría de reconocer un gen que hoy reconoce. `alias.generar`
+    ya lo impide; esto lo comprueba contra el léxico que de verdad se usa.
+    """
+    from grn_bronce import alias as _alias
+    agregadas = 0
+    for fila in filas:
+        idc = idc_de.get(fila["locus_tag"])
+        if idc is None:
+            raise ValueError("La capa de alias nombra un locus que el "
+                             "diccionario no tiene.")
+        for forma in _alias.formas(fila["alias"]):
+            previo = lex._resolver(forma)
+            if previo == idc:
+                continue
+            if previo is not None:
+                raise ValueError("Un alias de la capa ya es una superficie "
+                                 "de otra entidad del diccionario.")
+            lex._registrar(forma, idc, True)
+            agregadas += 1
+    return agregadas
 
 
 def cargar_entidades_sin_locus():

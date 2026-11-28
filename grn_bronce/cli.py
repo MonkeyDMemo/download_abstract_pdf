@@ -91,11 +91,13 @@ def _exportar(con, args, t0):
                      "cifra reportada contra el no es reproducible."
                      % args.corpus)
 
-    huellas = identificar.huellas_de_recursos()
-    # Con `--con-pdf` la corrida es otro método: su idempotencia y su
-    # `--rehacer` no tocan las corridas de solo XML (ver METODO_CON_PDF).
+    # Con `--con-pdf` o `--alias-adicionales` la corrida es otro método: su
+    # idempotencia y su `--rehacer` no tocan las corridas sin esa opción (ver
+    # METODO_CON_PDF y SUFIJO_ALIAS).
     con_pdf = bool(getattr(args, "con_pdf", False))
-    metodo = identificar.METODO_CON_PDF if con_pdf else identificar.METODO
+    con_alias = bool(getattr(args, "alias_adicionales", False))
+    huellas = identificar.huellas_de_recursos(con_alias)
+    metodo = identificar.metodo(con_pdf, con_alias)
     textos_pdf = None
     if con_pdf:
         carpeta_pdf = getattr(args, "pdf_txt", None) or os.path.join(
@@ -143,10 +145,11 @@ def _exportar(con, args, t0):
             "bien." % previa["id"])
 
     log("Cargando el diccionario y los vocabularios...")
-    lex = identificar.cargar_lexico()
+    lex = identificar.cargar_lexico(con_alias)
     locus = identificar.cargar_locus_tags()
     vocab = vocabulario.Vocabulario.cargar()
-    log("  diccionario : %d superficies" % len(lex))
+    log("  diccionario : %d superficies%s" % (
+        len(lex), " (con la capa de alias adicionales)" if con_alias else ""))
     log("  disparadores: %d   funciones: %d   evidencia: %d   "
         "contexto regulatorio: %d"
         % (len(vocab.disparadores), len(vocab.funciones),
@@ -179,6 +182,8 @@ def _exportar(con, args, t0):
         # mismos parámetros que antes de que existiera el PDF.
         parametros.update(fuentes="abstract+xml+pdf", pdf=True,
                           pdf_txt=sello_pdf)
+    if con_alias:
+        parametros["alias_adicionales"] = True
     corrida_id = db.abrir_corrida(con, "1", metodo,
                                   identificar.VERSION, parametros, corpus_id)
     log("")
@@ -716,7 +721,8 @@ def cmd_sintaxis(args):
     salida = args.salida or os.path.join(
         "salidas", os.path.basename(args.entrada).replace(
             "_oraciones_candidatas.csv", "_sintaxis.jsonl"))
-    resultado = sintaxis.ejecutar(args.entrada, salida, args.limite, log)
+    resultado = sintaxis.ejecutar(args.entrada, salida, args.limite, log,
+                                  alias_adicionales=args.alias_adicionales)
     for clave in sorted(resultado):
         log("  %s: %s" % (clave, resultado[clave]))
     return 0
@@ -789,6 +795,12 @@ def main():
     ex.add_argument("--pdf-txt", default=None, dest="pdf_txt",
                     help="Carpeta de los .txt de los PDF (por omisión, "
                          "<datos>/fulltext/pdf_txt).")
+    ex.add_argument("--alias-adicionales", action="store_true",
+                    dest="alias_adicionales",
+                    help="Reconocer también los nombres de "
+                         "recursos/alias_adicionales.tsv (grn_bronce/alias.py)."
+                         " Es otra corrida (método con %s): no empata ni "
+                         "borra las demás." % identificar.SUFIJO_ALIAS)
     ex.set_defaults(func=cmd_exportar)
 
     pa = sub.add_parser("pares", help="Pares dirigidos de una corrida, a CSV.")
@@ -821,6 +833,10 @@ def main():
                          "--comparar es el JSONL de «después»: se lee, no "
                          "se escribe.")
     si.add_argument("--limite", type=int, default=None)
+    si.add_argument("--alias-adicionales", action="store_true",
+                    dest="alias_adicionales",
+                    help="El diccionario con la capa de alias adicionales: "
+                         "va con una corrida del bronce que la usó.")
     si.add_argument("--diagnostico", action="store_true",
                     help="Versiones, carga del modelo y prueba de humo.")
     si.add_argument("--comparar", default=None, metavar="ANTES",

@@ -99,6 +99,90 @@ class PruebasFormas(unittest.TestCase):
         self.assertEqual(A.con_alias(["x"], "PA0003", capa), ["x"])
 
 
+class PruebasEnElLexico(unittest.TestCase):
+    """La capa dentro del léxico del bronce (`identificar.agregar_alias`)."""
+
+    def lexico(self):
+        from grn_bronce import identificar as I
+        sys.path.insert(0, os.path.join(_RAIZ, "etapa2"))
+        try:
+            from lexico import Lexico, COLUMNAS_GENES
+        finally:
+            sys.path.pop(0)
+        carpeta = tempfile.mkdtemp()
+        genes = os.path.join(carpeta, "genes.tsv")
+        operones = os.path.join(carpeta, "operones.tsv")
+        filas = [("PA0001", "regA", "PA0001", "protein_coding", "x", "true",
+                  "", "refseq", "false"),
+                 ("PA0002", "", "PA0002", "protein_coding", "x", "false",
+                  "", "refseq", "false"),
+                 ("PA0003", "lux", "PA0003", "protein_coding", "x", "false",
+                  "", "refseq", "true")]
+        with io.open(genes, "w", encoding="utf-8") as f:
+            f.write("\t".join(COLUMNAS_GENES) + "\n")
+            for fila in filas:
+                f.write("\t".join(fila) + "\n")
+        with io.open(operones, "w", encoding="utf-8") as f:
+            f.write("operon\tmiembros\tlocus_tags\tfuente\n")
+        return I, Lexico.cargar(genes, operones)
+
+    @staticmethod
+    def ids(lex, oracion):
+        return set(x for m in lex.menciones(oracion) for x in m
+                   if isinstance(x, str) and x.startswith(("PA", "reg")))
+
+    def test_reconoce_el_alias_en_sus_dos_escrituras_y_nada_mas(self):
+        I, lex = self.lexico()
+        idc = {"PA0001": "regA", "PA0002": "PA0002", "PA0003": "lux"}
+        self.assertEqual(self.ids(lex, "RegA activates kinB expression."),
+                         {"regA"})
+        n = I.agregar_alias(lex, [{"locus_tag": "PA0002", "alias": "kinB"}],
+                            idc)
+        self.assertEqual(n, 2)
+        for oracion in ("RegA activates kinB expression.",
+                        "RegA activates KinB in the mutant."):
+            self.assertEqual(self.ids(lex, oracion), {"regA", "PA0002"},
+                             oracion)
+        self.assertEqual(self.ids(lex, "RegA and KINB were tested."),
+                         {"regA"})
+        # Volver a agregarla no hace nada.
+        self.assertEqual(I.agregar_alias(
+            lex, [{"locus_tag": "PA0002", "alias": "kinB"}], idc), 0)
+
+    def test_un_alias_que_choca_o_un_locus_ajeno_es_error(self):
+        I, lex = self.lexico()
+        idc = {"PA0001": "regA", "PA0002": "PA0002"}
+        for fila in ({"locus_tag": "PA0002", "alias": "RegA"},
+                     {"locus_tag": "PA0009", "alias": "zzzB"}):
+            with self.assertRaises(ValueError):
+                I.agregar_alias(lex, [fila], idc)
+
+    def test_el_metodo_lleva_el_sufijo(self):
+        from grn_bronce import identificar as I
+        self.assertEqual(I.metodo(), I.METODO)
+        self.assertEqual(I.metodo(True), I.METODO_CON_PDF)
+        self.assertEqual(I.metodo(True, True),
+                         I.METODO_CON_PDF + I.SUFIJO_ALIAS)
+        self.assertTrue(I.usa_alias(I.metodo(False, True)))
+        for m in (I.METODO, I.METODO_CON_PDF, None, ""):
+            self.assertFalse(I.usa_alias(m))
+        self.assertNotIn("alias_adicionales.tsv", I.huellas_de_recursos())
+        self.assertIn("alias_adicionales.tsv", I.huellas_de_recursos(True))
+
+    def test_con_el_diccionario_real(self):
+        from grn_bronce import identificar as I
+        sin = I.cargar_lexico()
+        con = I.cargar_lexico(True)
+        # `len` del léxico cuenta entidades, y la capa no agrega ninguna.
+        self.assertEqual(len(con), len(sin))
+        self.assertEqual(len(con.superficies()) - len(sin.superficies()),
+                         2 * len(A.leer()) - sum(
+            1 for f in A.leer() if len(A.formas(f["alias"])) == 1))
+        oracion = "KinB represses cdrA in strain PAO1."
+        self.assertEqual(self.ids(sin, oracion), set())
+        self.assertEqual(self.ids(con, oracion), {"PA5484", "PA4625"})
+
+
 class PruebasArchivo(unittest.TestCase):
 
     def escribir(self, texto):

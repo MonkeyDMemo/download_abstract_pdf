@@ -78,6 +78,7 @@ OPERONES_BASE = os.path.join(RAIZ, "grn_bronce", "recursos", "operones_base.tsv"
 OPERONES_CATALOGO = os.path.join(RAIZ, "grn_bronce", "recursos",
                                  "operones_pao1.tsv")
 GENES = os.path.join(RAIZ, "grn_bronce", "recursos", "genes_pao1.tsv")
+ALIAS = os.path.join(RAIZ, "grn_bronce", "recursos", "alias_adicionales.tsv")
 DISPARADORES = os.path.join(RAIZ, "grn_bronce", "recursos", "disparadores.csv")
 JUICIOS = [os.path.join(RAIZ, "etapa2", "evaluacion", "juicio_consolidado.csv"),
            os.path.join(RAIZ, "etapa2", "evaluacion",
@@ -219,7 +220,7 @@ class _Contexto(object):
 
     def __init__(self, carpeta, corrida, datos, modelo, python_bert,
                  python_nlp, reusar_de, limite, rehacer_operones, estado,
-                 forzar=()):
+                 forzar=(), alias_adicionales=False):
         self.carpeta = carpeta
         self.corrida = corrida
         self.datos = datos
@@ -231,6 +232,21 @@ class _Contexto(object):
         self.rehacer_operones = rehacer_operones
         self.estado = estado
         self.forzar = set(forzar or ())
+        # Si la corrida del bronce se identificó con la capa de alias
+        # adicionales (`identificar.usa_alias`): los pasos que vuelven a
+        # buscar menciones tienen que cargar el mismo diccionario.
+        self.alias_adicionales = bool(alias_adicionales)
+
+    def con_alias(self, argv, entradas, parametros):
+        """El plan de un paso que vuelve a buscar menciones, con la capa si
+        la corrida la usó. Sin ella no cambia nada, ni los parámetros: las
+        carpetas de antes no se rehacen."""
+        if self.alias_adicionales:
+            argv = argv + ["--alias-adicionales"]
+            entradas = entradas + [ALIAS, os.path.join(
+                RAIZ, "grn_bronce", "alias.py")]
+            parametros = dict(parametros, alias_adicionales=True)
+        return argv, entradas, parametros
 
     def ruta(self, nombre):
         return os.path.join(self.carpeta, nombre)
@@ -345,13 +361,15 @@ def _plan(ctx, paso):
                 "--bronce", candidatas, "--carpeta", ctx.carpeta]
         if ctx.limite:
             argv += ["--limite", str(ctx.limite)]
+        argv, entradas, parametros = ctx.con_alias(
+            argv, [candidatas, GENES, OPERONES_CATALOGO] + _codigo(
+                "grn_verificacion/puente.py", "grn_verificacion/cli.py",
+                "grn_bronce/identificar.py", "grn_bronce/texto.py",
+                "grn_bronce/operones.py", "etapa2/extraer_pares.py",
+                "etapa2/lexico.py"), {"limite": ctx.limite})
         return {"comandos": [(argv, (0,), False)],
-                "entradas": [candidatas, GENES, OPERONES_CATALOGO] + _codigo(
-                    "grn_verificacion/puente.py", "grn_verificacion/cli.py",
-                    "grn_bronce/identificar.py", "grn_bronce/texto.py",
-                    "grn_bronce/operones.py", "etapa2/extraer_pares.py",
-                    "etapa2/lexico.py"),
-                "parametros": {"limite": ctx.limite},
+                "entradas": entradas,
+                "parametros": parametros,
                 "salidas": [ctx.ruta("pares.jsonl"),
                             ctx.ruta("pares_informe.json")]}
 
@@ -491,14 +509,16 @@ def _plan(ctx, paso):
                 "--salida", ctx.ruta("sintaxis.jsonl")]
         if ctx.limite:
             argv += ["--limite", str(ctx.limite)]
+        argv, entradas, parametros = ctx.con_alias(
+            argv, [candidatas, GENES, OPERONES_CATALOGO, DISPARADORES]
+            + _codigo("grn_bronce/sintaxis.py", "grn_bronce/cli.py",
+                      "grn_bronce/identificar.py",
+                      "grn_bronce/vocabulario.py", "grn_bronce/texto.py",
+                      "etapa2/extraer_pares.py", "etapa2/lexico.py"),
+            {"limite": ctx.limite})
         return {"comandos": [(argv, (0,), False)],
-                "entradas": [candidatas, GENES, OPERONES_CATALOGO,
-                             DISPARADORES]
-                + _codigo("grn_bronce/sintaxis.py", "grn_bronce/cli.py",
-                          "grn_bronce/identificar.py",
-                          "grn_bronce/vocabulario.py", "grn_bronce/texto.py",
-                          "etapa2/extraer_pares.py", "etapa2/lexico.py"),
-                "parametros": {"limite": ctx.limite},
+                "entradas": entradas,
+                "parametros": parametros,
                 "salidas": [ctx.ruta("sintaxis.jsonl")]}
 
     if paso == "capa":
@@ -790,6 +810,20 @@ def _interprete(ruta):
     return ruta
 
 
+def _usa_alias(datos, corrida):
+    """Si la corrida del bronce se identificó con la capa de alias
+    adicionales, por su método. Una corrida que la base no tiene no la usa
+    (el paso del bronce lo dirá)."""
+    from grn_bronce import db as bdb
+    from grn_bronce import identificar
+    cn = _conexion(datos)
+    try:
+        fila = bdb.corrida(cn, corrida)
+    finally:
+        cn.close()
+    return fila is not None and identificar.usa_alias(fila["metodo"])
+
+
 def ultima_corrida_bronce(con):
     from grn_bronce import db as bdb
     return bdb.ultima_corrida(con, "1")
@@ -875,9 +909,13 @@ def correr(corrida=None, pasos=None, forzar=(), datos=None, salida=None,
                 % (_rel(carpeta), anterior, _rel(modelo)))
         estado.update(corrida_bronce=corrida, modelo=_rel(modelo),
                       limite=limite, carpeta=os.path.basename(carpeta))
+        con_alias = _usa_alias(datos, corrida)
+        if con_alias:
+            estado["alias_adicionales"] = True
         ctx = _Contexto(carpeta, corrida, datos, modelo, python_bert,
                         _python_nlp(python_nlp), reusar, limite,
-                        rehacer_operones, estado, forzar)
+                        rehacer_operones, estado, forzar,
+                        alias_adicionales=con_alias)
         archivo = open(os.path.join(carpeta, "flujo.log"), "a",
                        encoding="utf-8", buffering=1)
         archivo.write("\n=== %s\n" % _ahora())
