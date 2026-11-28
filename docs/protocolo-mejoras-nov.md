@@ -121,3 +121,30 @@ Es anterior a correr el bronce.
   tope de US$1.5 entre los tres jueces.
 - **Qué no se hace:** no hay variantes ni segunda corrida con otros
   parámetros. Otra corrida solo se justifica si llega más texto.
+
+## Desviación 3 (27-nov-2026): más texto y la capa de alias, en una corrida
+
+Es anterior a correr el bronce. El usuario aprobó el plan de la semana el
+27-nov (bitácora).
+
+- **Por qué:** el segundo reintento de descargas trajo 288 PDF y dejó a
+  `v0-agosto` con 666 artículos sin texto completo (eran 816). Además se
+  agregó la capa de alias adicionales (`grn_bronce/alias.py`, 266 nombres
+  de la exportación pública de operones de PGD). Las dos cosas cambian lo
+  que el bronce reconoce, y cada corrida completa cuesta horas.
+- **Qué se hace:** una sola corrida nueva del bronce con las dos
+  (`exportar --con-pdf --alias-adicionales --rehacer
+  --conservar-anteriores`, método `baseline-deterministico+pdf+alias`), el
+  flujo con las predicciones reutilizadas de la corrida 27 y el contraste en
+  el servidor. Las reglas de la capa se escribieron sin mirar la base
+  curada; se midieron solo contra el corpus (colisiones con palabras) y
+  contra el oro propio de desarrollo.
+- **Qué se reporta:** el dirigido sobre las 1 560 filas «sin BioBERT», al
+  lado del de la corrida 27 (737), que no cambia. Como entran dos cambios
+  juntos, la diferencia no se atribuye a uno solo; se reporta cuántas
+  aristas nuevas tienen en algún extremo un gen que solo nombra la capa.
+- **El jurado:** por herencia desde la corrida 27, como en las desviaciones
+  1 y 2. Antes de lanzarlo se le dice al usuario cuántas oraciones son y
+  cuánto cuesta; tope de US$3.5 entre los tres jueces.
+- **Qué no se hace:** no hay corrida con solo el texto ni con solo la capa,
+  ni variantes de las reglas de la capa después de ver el contraste.
