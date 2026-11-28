@@ -29,7 +29,19 @@ los artículos citados sigue pendiente del permiso del doctor.
   1 000 PMID, para que no sirva de consulta de pertenencia. La lista es la
   búsqueda de PubMed del tema al 27-nov: 14 518 PMID
   (`salidas/fuentes/pubmed_tema_pmids.txt`); 2 235 de los 2 356 artículos
-  leídos están en ella. Falta correrlo en el servidor.
+  leídos están en ella.
+  **Corrido en el servidor** (`3836d60`, corrida 27, una sola vez; los
+  grupos salen iguales que en la medición del 25-nov). En las 1 560 filas de
+  la cifra principal, la base cita 92 artículos que el corpus no tiene, y 79
+  están en la búsqueda amplia. De las 362 filas que solo citan artículos de
+  fuera, 158 citan alguno de esos 79. Las otras 204 cuelgan de, a lo más, 13
+  artículos que la búsqueda tampoco encuentra (una fila de la base no trae
+  PMID y puede estar entre ellas). Cuadra con la concentración que ya
+  reporta el contraste: los 5 artículos con más filas reúnen 672.
+  Lectura: ampliar el corpus a la búsqueda amplia pondría al alcance hasta
+  158 filas (10 % de la base) sin sacar del servidor la lista de la base.
+  Es un techo: con el artículo completo en mano, hoy se recupera en la misma
+  oración una de cada tres filas (306 de 968).
 - **Completar la cita** (`curar --completar-citas`): 9 a 10 % más relaciones
   válidas en desarrollo, sin mover el oro propio. Detalle en
   `docs/agente-curador.md`.
