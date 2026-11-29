@@ -122,3 +122,26 @@ anotadas antes de gastar:
 con contexto, con evidencia, tope US$0.50. Se reporta el costo por ítem, las
 abstenciones y cuántas veces respondió bien cada subagente; la precisión con
 20 ítems no se usa para decidir nada.
+
+### Fase 1, hecha (28-nov)
+
+20 ítems, 4 a la vez, 79 s. **US$0.0564 en total, US$0.0028 por ítem**
+(la estimación era 0.005 a 0.008). Por subagente:
+
+| | Llamadas | Tokens de entrada / salida, media | US$ |
+|---|---|---|---|
+| nombres | 20 | 867 / 102 | 0.0056 |
+| lector | 20 | 3 760 / 165 | 0.0195 |
+| dirección | 12 | 3 665 / 432 | 0.0097 |
+| coordinador | 20 | 3 793 / 676 | 0.0195 |
+| evidencia | 8 | 657 / 132 | 0.0021 |
+
+- Ninguna abstención, ninguna respuesta truncada; los 5 subagentes dieron
+  JSON válido en todas sus llamadas. 2 fragmentos no literales (cuentan como
+  en el jurado v1: el veredicto vale, el fragmento se marca).
+- Respaldo en el corpus: de los 11 `si`, 8 con oraciones de otros artículos
+  (las 8 con al menos una que coincide, ninguna que contradiga), 2 sin
+  oraciones del par y 1 sin locus.
+- Con este costo, las fases que faltan cuestan unos US$0.6 por pasada de la
+  tanda 1, US$0.3 la tanda 3 y US$5 las 1 765 aristas nuevas. Los topes de
+  la tabla se mantienen como techo.
