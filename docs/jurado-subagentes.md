@@ -100,3 +100,25 @@ Dónde corre, y por qué importa:
   servidor MCP no tiene esas rutas.
 
 Va después de la fase 3: primero se sabe si el jurado de subagentes sirve.
+
+## Implementación (28-nov-2026, antes de la fase 1)
+
+`grn_ouroboros/subagentes.py`, prompts en `grn_ouroboros/prompts/subagentes/`,
+comando `python -m grn_ouroboros.cli jurado-subagentes`. Tres decisiones,
+anotadas antes de gastar:
+
+- **El subagente de nombres no llama herramientas.** El programa consulta el
+  diccionario (con la capa de alias si se pide), el producto y el operón, y
+  se los da en el mensaje: una llamada por ítem con costo fijo, en vez de un
+  agente que decide cuántas consultas hacer.
+- **La evidencia corre después del coordinador,** y solo si dijo `si`: así
+  no puede cambiar el veredicto, por construcción. Las oraciones salen de
+  `red_evidencias.tsv` de la corrida 29, de otros artículos (se excluye el
+  PMID del ítem), hasta 5, una por artículo primero.
+- **El lector, la dirección y el coordinador llevan el prompt v1 delante,**
+  con un apéndice de su papel: la misma rúbrica que el jurado v1.
+
+**Fase 1, humo:** los primeros 20 ítems de la hoja de la tanda 1 (desarrollo),
+con contexto, con evidencia, tope US$0.50. Se reporta el costo por ítem, las
+abstenciones y cuántas veces respondió bien cada subagente; la precisión con
+20 ítems no se usa para decidir nada.

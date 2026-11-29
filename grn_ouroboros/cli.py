@@ -59,6 +59,7 @@ import argparse
 import csv
 import hashlib
 import io
+import json
 import os
 import sys
 
@@ -71,7 +72,7 @@ from grn_bronce import db as bdb  # noqa: E402
 from grn_comun import procedencia, rutas  # noqa: E402
 from grn_ouroboros import (agente, anotar, calibracion, contexto,  # noqa: E402
                            curador, evals, gasto, herramientas, motor,
-                           rubrica)
+                           rubrica, subagentes)
 
 BIEN, FALLA, ENTRADA, INTERRUMPIDA = 0, 1, 2, 3
 
@@ -380,6 +381,106 @@ def cmd_anotar(args):
     _mostrar_conteos(r["resumen"])
     _mostrar_costo(r["resumen"], tope)
     return BIEN
+
+
+# ------------------------------------------------- jurado de subagentes
+
+def cmd_jurado_subagentes(args):
+    """El jurado de subagentes (`docs/jurado-subagentes.md`) sobre una hoja.
+    Imprime solo conteos y gasto."""
+    try:
+        anotar.validar_salida(args.salida)
+        agente.validar_paralelo(args.paralelo, "bedrock")
+        region = agente.validar_region(args.region)
+        items = calibracion.leer_hoja(args.hoja)
+        vecinas = (contexto.para_hoja(items, args.contexto)
+                   if args.contexto else None)
+        sistemas = subagentes.sistemas()
+        recursos = herramientas.Recursos(
+            ruta_alias=alias.RUTA if args.alias_adicionales else None)
+        evidencia = pmids = None
+        if args.evidencia:
+            if not args.llave_pmid:
+                raise ValueError("--evidencia necesita --llave-pmid, para no "
+                                 "contar el artículo del ítem.")
+            evidencia = subagentes.Evidencia(args.evidencia, recursos)
+            pmids = subagentes.leer_pmids(args.llave_pmid)
+        tope = subagentes.Gasto(args.tope_usd)
+    except (ValueError, OSError) as e:
+        log("ERROR: %s" % e)
+        return ENTRADA
+    os.makedirs(args.salida, exist_ok=True)
+    cache = subagentes.Cache(os.path.join(args.salida,
+                                          subagentes.SUBLLAMADAS))
+    try:
+        llamadores = subagentes.crear_llamadores(region, args.perfil_aws,
+                                                 sistemas)
+    except ImportError:
+        log("ERROR: %s" % SIN_STRANDS)
+        return ENTRADA
+    except ValueError as e:
+        log("ERROR: %s" % e)
+        return ENTRADA
+    jurado = subagentes.Jurado(llamadores, sistemas, recursos, tope, cache,
+                               evidencia=evidencia, pmid_de=pmids)
+    entradas = subagentes.entradas(
+        sistemas, region, recursos.huellas("buscar_locus"),
+        evidencia is not None,
+        procedencia.huella(args.evidencia) if evidencia else None,
+        procedencia.huella(args.contexto) if args.contexto else None)
+    configuracion = {"metodo": "jurado-subagentes-v%d" % subagentes.VERSION,
+                     "subagentes": dict(
+                         (n, {"modelo": m, "config": c})
+                         for n, (m, c, _v, _a)
+                         in subagentes.SUBAGENTES.items()),
+                     "evidencia": bool(evidencia), "tope_usd": tope.usd,
+                     "paralelo": args.paralelo}
+    log("Jurado de subagentes sobre %d ítems, %d a la vez, tope US$%.2f, "
+        "evidencia %s; %d subllamadas en la caché."
+        % (len(items), args.paralelo, tope.usd,
+           "sí" if evidencia else "no", len(cache)))
+    codigo = BIEN
+    try:
+        r = anotar.ejecutar(
+            args.hoja, args.salida, jurado, entradas,
+            configuracion=configuracion,
+            descripcion={"proveedor": "bedrock", "region": region,
+                         "modelos": sorted(set(
+                             m for m, _c, _v, _a
+                             in subagentes.SUBAGENTES.values()))},
+            log=log, paralelo=args.paralelo,
+            paquetes=anotar.PAQUETES + agente.PAQUETES_BEDROCK,
+            contexto=vecinas)
+    except anotar.CarpetaOcupada as e:
+        log("ERROR: %s" % e)
+        return ENTRADA
+    except KeyboardInterrupt:
+        log("Interrumpida; volver a correr lo retoma.")
+        codigo, r = INTERRUMPIDA, None
+    except gasto.TopeAlcanzado as e:
+        log("ALTO: %s Volver a correr con un tope mayor lo retoma sin pagar "
+            "lo hecho." % e)
+        codigo, r = FALLA, None
+    except Exception as e:
+        log("ERROR: la corrida se detuvo (%s); volver a correr lo retoma."
+            % type(e).__name__)
+        codigo, r = FALLA, None
+    resumen = tope.resumen()
+    if r is not None:
+        resumen["respaldo_corpus"] = subagentes.respaldos(r["resultados"])
+        _mostrar_conteos(r["resumen"])
+    with io.open(os.path.join(args.salida, subagentes.GASTO), "w",
+                 encoding="utf-8") as f:
+        json.dump(resumen, f, ensure_ascii=False, indent=1)
+    for n, d in resumen["por_subagente"].items():
+        log("  %s: %d llamadas, %d de la caché, US$%.4f"
+            % (n, d["llamadas"], d["de_cache"], d["usd"]))
+    log("Gasto de esta corrida: US$%.4f de US$%.2f." % (resumen["usd"],
+                                                        tope.usd))
+    if r is not None and evidencia is not None:
+        log("Respaldo en el corpus: %s" % json.dumps(
+            resumen["respaldo_corpus"], ensure_ascii=False))
+    return codigo
 
 
 # --------------------------------------------------------------- curar
@@ -879,6 +980,25 @@ def main(argv=None):
                          "y está en la oración de junto, agregarla. No "
                          "vuelve a llamar al modelo.")
     cu.set_defaults(func=cmd_curar)
+
+    js = sub.add_parser("jurado-subagentes",
+                        help="El jurado de subagentes sobre una hoja "
+                             "(docs/jurado-subagentes.md).")
+    js.add_argument("--hoja", required=True)
+    js.add_argument("--salida", required=True)
+    js.add_argument("--contexto", default=None)
+    js.add_argument("--evidencia", default=None,
+                    help="red_evidencias.tsv de una corrida del bronce.")
+    js.add_argument("--llave-pmid", dest="llave_pmid", default=None,
+                    help="CSV con id_item y pmid de la hoja.")
+    js.add_argument("--alias-adicionales", dest="alias_adicionales",
+                    action="store_true")
+    js.add_argument("--region", default=agente.REGION_BEDROCK)
+    js.add_argument("--perfil-aws", dest="perfil_aws", default=None)
+    js.add_argument("--paralelo", type=int, default=4)
+    js.add_argument("--tope-usd", dest="tope_usd", type=float,
+                    required=True)
+    js.set_defaults(func=cmd_jurado_subagentes)
 
     mu = sub.add_parser("muestra-curador",
                         help="Una muestra al azar de las relaciones "
