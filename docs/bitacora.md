@@ -8,6 +8,18 @@ Para el detalle técnico de cada punto está
 
 ---
 
+## 28 de noviembre de 2026 — el jurado de subagentes: diseño y presupuesto
+
+El usuario propuso un juez hecho de subagentes que razonan sobre la oración y
+consultan los documentos que ya tenemos, y que el laboratorio pueda usar.
+Diseño, regla y fases en `docs/jurado-subagentes.md`, escrito antes de
+programar. **El usuario subió el tope de la nube de US$45 a US$67** (US$22
+más: construirlo, medirlo y aplicarlo a las 1 765 aristas nuevas de la
+corrida 29). Gastado al 28-nov: unos US$44.2. Se expone después como servidor
+MCP de solo lectura.
+
+---
+
 ## 28 de noviembre de 2026 — los artículos que cita la base, con la corrida 29
 
 `cobertura_articulo` en el servidor (`4b65f8a`) sobre la corrida 29, solo
