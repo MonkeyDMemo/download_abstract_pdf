@@ -54,6 +54,7 @@ GASTO = "gasto.json"
 
 QWEN = "qwen.qwen3-235b-a22b-2507-v1:0"
 GPT_OSS = "openai.gpt-oss-120b-1:0"
+GPT_OSS_20 = "openai.gpt-oss-20b-1:0"
 
 # nombre: (modelo, configuración, ¿lleva el prompt v1 delante?, archivo)
 SUBAGENTES = collections.OrderedDict([
@@ -63,6 +64,24 @@ SUBAGENTES = collections.OrderedDict([
     ("coordinador", (GPT_OSS, "razonador", True, "coordinador.md")),
     ("evidencia", (QWEN, "principal", False, "evidencia.md")),
 ])
+# v2 (28-nov, con la tanda 1): un segundo lector de otra familia
+# (gpt-oss-20b) y un coordinador que lee a los dos.
+SUBAGENTES_V2 = collections.OrderedDict([
+    ("nombres", SUBAGENTES["nombres"]),
+    ("lector", SUBAGENTES["lector"]),
+    ("lector_b", (GPT_OSS_20, "razonador", True, "lector.md")),
+    ("direccion", SUBAGENTES["direccion"]),
+    ("coordinador", (GPT_OSS, "razonador", True, "coordinador_v2.md")),
+    ("evidencia", SUBAGENTES["evidencia"]),
+])
+VERSIONES = {1: SUBAGENTES, 2: SUBAGENTES_V2}
+
+
+def de_version(version):
+    if version not in VERSIONES:
+        raise ValueError("La versión del jurado de subagentes es %s."
+                         % ", ".join(str(v) for v in sorted(VERSIONES)))
+    return VERSIONES[version]
 CON_DIRECCION = ("si", "dudoso")
 MAX_EVIDENCIA = 5
 MAX_COINCIDENCIAS = 3
@@ -70,11 +89,11 @@ _LOCUS = re.compile(r"^PA[0-9]{4}(?:\.[0-9])?$")
 JUICIOS_EVIDENCIA = ("coincide", "contradice", "no_dice")
 
 
-def sistemas(ruta_v1=agente.RUTA_PROMPT_V1, carpeta=RUTA_PROMPTS):
+def sistemas(ruta_v1=agente.RUTA_PROMPT_V1, carpeta=RUTA_PROMPTS, version=1):
     """{subagente: texto del sistema}."""
     v1 = agente.leer_prompt(ruta_v1)
     salida = collections.OrderedDict()
-    for nombre, (_m, _c, con_v1, archivo) in SUBAGENTES.items():
+    for nombre, (_m, _c, con_v1, archivo) in de_version(version).items():
         propio = agente.leer_prompt(os.path.join(carpeta, archivo))
         salida[nombre] = (v1.rstrip("\n") + "\n" + propio) if con_v1 \
             else propio
@@ -85,31 +104,33 @@ def huella(texto):
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()
 
 
-def configuraciones():
+def configuraciones(version=1):
     return collections.OrderedDict(
         (n, agente.configuracion(c)) for n, (_m, c, _v, _a)
-        in SUBAGENTES.items())
+        in de_version(version).items())
 
 
 def entradas(sistemas_, region, huellas_recursos, con_evidencia,
-             huella_evidencia=None, huella_contexto=None):
+             huella_evidencia=None, huella_contexto=None, version=1):
     """Las entradas de la caché por ítem de `anotar.ejecutar`: cambian si
     cambia el prompt, el modelo o la decodificación de cualquier
     subagente."""
-    confs = configuraciones()
+    subs = de_version(version)
+    confs = configuraciones(version)
     e = {
         "prompt": collections.OrderedDict(
             (n, huella(t)) for n, t in sistemas_.items()),
         "modelo": collections.OrderedDict(
-            (n, {"model_id": SUBAGENTES[n][0], "region": region})
-            for n in SUBAGENTES),
+            (n, {"model_id": subs[n][0], "region": region})
+            for n in subs),
         "ollama": None,
         "decodificacion": collections.OrderedDict(
             (n, agente.decodificacion(c, "ninguna", "bedrock"))
             for n, c in confs.items()),
         "esquema": {"version": rubrica.VERSION_ESQUEMA,
                     "huella": rubrica.huella_esquema()},
-        "herramientas": "subagentes-v%d" % VERSION,
+        "herramientas": ("subagentes-v%d" % VERSION if version == 1
+                         else "subagentes-v%d" % version),
         "recursos": huellas_recursos,
         "proveedor": "bedrock",
         "evidencia": huella_evidencia if con_evidencia else None,
@@ -133,7 +154,7 @@ class Gasto(object):
         self.reservado = 0.0
         self.por_subagente = collections.OrderedDict(
             (n, {"llamadas": 0, "de_cache": 0, "usd": 0.0,
-                 "entrada": 0, "salida": 0}) for n in SUBAGENTES)
+                 "entrada": 0, "salida": 0}) for n in SUBAGENTES_V2)
         self._candado = threading.Lock()
 
     def reservar(self, maximo):
@@ -200,7 +221,7 @@ class Cache(object):
 
 
 def llave_llamada(subagente, sistema, mensaje):
-    modelo, config, _v, _a = SUBAGENTES[subagente]
+    modelo, config, _v, _a = SUBAGENTES_V2[subagente]
     texto = json.dumps({"subagente": subagente, "modelo": modelo,
                         "config": agente.configuracion(config),
                         "sistema": huella(sistema), "mensaje": mensaje},
@@ -302,7 +323,7 @@ class Jurado(object):
     evidencia."""
 
     def __init__(self, llamadores, sistemas_, recursos, gasto, cache,
-                 evidencia=None, pmid_de=None):
+                 evidencia=None, pmid_de=None, version=1):
         self.llamadores = llamadores
         self.sistemas = sistemas_
         self.recursos = recursos
@@ -310,8 +331,9 @@ class Jurado(object):
         self.cache = cache
         self.evidencia = evidencia
         self.pmid_de = pmid_de or {}
+        self.subagentes = de_version(version)
         self._max_tokens = dict(
-            (n, c["num_predict"]) for n, c in configuraciones().items())
+            (n, c["num_predict"]) for n, c in configuraciones(version).items())
 
     def _llamar(self, subagente, mensaje, trayectoria):
         sistema = self.sistemas[subagente]
@@ -322,7 +344,7 @@ class Jurado(object):
             self.gasto.de_cache(subagente)
             usd = 0.0
         else:
-            precio = _gasto.precio(SUBAGENTES[subagente][0])
+            precio = _gasto.precio(self.subagentes[subagente][0])
             maximo = _gasto.maximo_por_llamada(
                 len(sistema) + len(mensaje), self._max_tokens[subagente],
                 precio)
@@ -369,16 +391,28 @@ class Jurado(object):
         lector, _r = self._llamar(
             "lector", base + "\n\nInforme del subagente de nombres (ayuda; "
             "no se anota):\n" + informe_nombres, tray)
+        lector_b = None
+        if "lector_b" in self.subagentes:
+            lector_b, _r = self._llamar(
+                "lector_b", base + "\n\nInforme del subagente de nombres "
+                "(ayuda; no se anota):\n" + informe_nombres, tray)
+        lectores = [x for x in (lector, lector_b) if x is not None]
+        con_relacion = [x for x in lectores
+                        if x.get("relacion") in CON_DIRECCION]
         direccion = None
-        if lector is not None and lector.get("relacion") in CON_DIRECCION:
+        if con_relacion:
             direccion, _r = self._llamar(
                 "direccion", base + "\n\nRespuesta del lector:\n"
-                + _json(lector), tray)
+                + _json(con_relacion[0]), tray)
         informes = ["Informe de nombres:\n" + informe_nombres,
                     "Informe del lector:\n" + (
                         _json(lector) if lector is not None
                         else _sin_respuesta("lector"))]
-        if lector is not None and lector.get("relacion") in CON_DIRECCION:
+        if "lector_b" in self.subagentes:
+            informes.append("Informe del segundo lector:\n" + (
+                _json(lector_b) if lector_b is not None
+                else _sin_respuesta("segundo lector")))
+        if con_relacion:
             informes.append("Informe de dirección:\n" + (
                 _json(direccion) if direccion is not None
                 else _sin_respuesta("dirección")))
@@ -423,14 +457,14 @@ class Jurado(object):
                 "conteo": dict(cuenta)}
 
 
-def crear_llamadores(region, perfil_aws, sistemas_):
+def crear_llamadores(region, perfil_aws, sistemas_, version=1):
     """{subagente: lector(texto)} con Bedrock, cada uno con su modelo, su
     configuración y su sistema. Pasa por el candado de modelo."""
     return collections.OrderedDict(
         (n, agente.crear_lector(agente.configuracion(c), sistemas_[n],
                                 modelo=m, region=region,
                                 perfil_aws=perfil_aws))
-        for n, (m, c, _v, _a) in SUBAGENTES.items())
+        for n, (m, c, _v, _a) in de_version(version).items())
 
 
 def respaldos(veredictos):

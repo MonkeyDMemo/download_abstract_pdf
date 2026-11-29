@@ -142,6 +142,22 @@ class PruebasJurado(unittest.TestCase):
             self.assertNotIn("claude", m)
             self.assertIsNotNone(gasto.precio(m))
 
+    def test_la_version_2_lee_dos_lectores(self):
+        self.respuestas["lector_b"] = FINAL
+        llamadores = dict((n, falso(self.respuestas, self.registro, n))
+                          for n in S.SUBAGENTES_V2)
+        sistemas = dict((n, "sistema de " + n) for n in S.SUBAGENTES_V2)
+        j = S.Jurado(llamadores, sistemas, Recursos(), S.Gasto(1.0),
+                     S.Cache(os.path.join(self.tmp, "c2.jsonl")), version=2)
+        j(self.item)
+        self.assertEqual([n for n, _m in self.registro],
+                         ["nombres", "lector", "lector_b", "direccion",
+                          "coordinador"])
+        self.assertIn("segundo lector", dict(self.registro)["coordinador"])
+        self.assertEqual(list(S.sistemas(version=2)), list(S.SUBAGENTES_V2))
+        with self.assertRaises(ValueError):
+            S.de_version(9)
+
     def test_respaldos(self):
         r = self.jurado()(self.item)
         c = S.respaldos({"m-0001": {"trayectoria": r["trayectoria"]}})

@@ -145,3 +145,27 @@ abstenciones y cuántas veces respondió bien cada subagente; la precisión con
 - Con este costo, las fases que faltan cuestan unos US$0.6 por pasada de la
   tanda 1, US$0.3 la tanda 3 y US$5 las 1 765 aristas nuevas. Los topes de
   la tabla se mantienen como techo.
+
+### Fase 2, versión 1 (28-nov): la tanda 1
+
+200 ítems (198 anotados), con contexto, sin evidencia (no cambia el
+veredicto y aquí solo se mide el juez). US$0.50, 402 s, ninguna abstención.
+Contra el experto, con `jurado-barrido` (solo conteos):
+
+| | Precisión (dirección del bronce) | Retiene | Reorientado: precisión / retiene |
+|---|---|---|---|
+| Subagentes v1 | 75/77 = **97.4 %** [91.0, 99.3] | 75/105 = **71.4 %** | 86/88 = 97.7 % / 59.7 % |
+| Jurado v1 (k = 1) | 88/94 = 93.6 % | 88/105 = 83.8 % | 113/120 = 94.2 % / 78.5 % |
+| Qwen3-235B v1 solo | 69/70 = 98.6 % | 65.7 % | 77/81 = 95.1 % / 53.5 % |
+
+Más preciso que el jurado v1, pero **retiene menos del 80 %**: no pasaría la
+regla. Las 11 aristas que reorientó estaban al revés en el bronce y las 11
+quedaron bien. El sistema dice `no` de más, como el Qwen solo que hace de
+lector.
+
+**Versión 2, decidida con estas cifras y antes de correrla:** un segundo
+lector de otra familia, gpt-oss-20b (el que más retiene en el jurado v1,
+79 %), con el mismo prompt; dirección corre si cualquiera de los dos ve
+relación; el coordinador (`coordinador_v2.md`) lee a los dos y se le dice
+que los jueces tienden a decir `no` de más. Nombres, el primer lector y
+dirección salen de la caché de la v1. Tope US$0.60.

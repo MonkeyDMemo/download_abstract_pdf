@@ -395,7 +395,8 @@ def cmd_jurado_subagentes(args):
         items = calibracion.leer_hoja(args.hoja)
         vecinas = (contexto.para_hoja(items, args.contexto)
                    if args.contexto else None)
-        sistemas = subagentes.sistemas()
+        subs = subagentes.de_version(args.version)
+        sistemas = subagentes.sistemas(version=args.version)
         recursos = herramientas.Recursos(
             ruta_alias=alias.RUTA if args.alias_adicionales else None)
         evidencia = pmids = None
@@ -414,7 +415,7 @@ def cmd_jurado_subagentes(args):
                                           subagentes.SUBLLAMADAS))
     try:
         llamadores = subagentes.crear_llamadores(region, args.perfil_aws,
-                                                 sistemas)
+                                                 sistemas, args.version)
     except ImportError:
         log("ERROR: %s" % SIN_STRANDS)
         return ENTRADA
@@ -422,17 +423,18 @@ def cmd_jurado_subagentes(args):
         log("ERROR: %s" % e)
         return ENTRADA
     jurado = subagentes.Jurado(llamadores, sistemas, recursos, tope, cache,
-                               evidencia=evidencia, pmid_de=pmids)
+                               evidencia=evidencia, pmid_de=pmids,
+                               version=args.version)
     entradas = subagentes.entradas(
         sistemas, region, recursos.huellas("buscar_locus"),
         evidencia is not None,
         procedencia.huella(args.evidencia) if evidencia else None,
-        procedencia.huella(args.contexto) if args.contexto else None)
-    configuracion = {"metodo": "jurado-subagentes-v%d" % subagentes.VERSION,
+        procedencia.huella(args.contexto) if args.contexto else None,
+        version=args.version)
+    configuracion = {"metodo": "jurado-subagentes-v%d" % args.version,
                      "subagentes": dict(
                          (n, {"modelo": m, "config": c})
-                         for n, (m, c, _v, _a)
-                         in subagentes.SUBAGENTES.items()),
+                         for n, (m, c, _v, _a) in subs.items()),
                      "evidencia": bool(evidencia), "tope_usd": tope.usd,
                      "paralelo": args.paralelo}
     log("Jurado de subagentes sobre %d ítems, %d a la vez, tope US$%.2f, "
@@ -446,8 +448,7 @@ def cmd_jurado_subagentes(args):
             configuracion=configuracion,
             descripcion={"proveedor": "bedrock", "region": region,
                          "modelos": sorted(set(
-                             m for m, _c, _v, _a
-                             in subagentes.SUBAGENTES.values()))},
+                             m for m, _c, _v, _a in subs.values()))},
             log=log, paralelo=args.paralelo,
             paquetes=anotar.PAQUETES + agente.PAQUETES_BEDROCK,
             contexto=vecinas)
@@ -473,6 +474,8 @@ def cmd_jurado_subagentes(args):
                  encoding="utf-8") as f:
         json.dump(resumen, f, ensure_ascii=False, indent=1)
     for n, d in resumen["por_subagente"].items():
+        if n not in subs:
+            continue
         log("  %s: %d llamadas, %d de la caché, US$%.4f"
             % (n, d["llamadas"], d["de_cache"], d["usd"]))
     log("Gasto de esta corrida: US$%.4f de US$%.2f." % (resumen["usd"],
@@ -998,6 +1001,8 @@ def main(argv=None):
     js.add_argument("--paralelo", type=int, default=4)
     js.add_argument("--tope-usd", dest="tope_usd", type=float,
                     required=True)
+    js.add_argument("--version", type=int, default=1,
+                    help="1: un lector; 2: dos lectores (Qwen y gpt-oss-20b).")
     js.set_defaults(func=cmd_jurado_subagentes)
 
     mu = sub.add_parser("muestra-curador",
