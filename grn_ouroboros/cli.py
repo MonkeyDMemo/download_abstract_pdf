@@ -577,7 +577,9 @@ def cmd_muestra_curador(args):
         for nombre, ruta in zip(args.lector, args.relaciones):
             with io.open(ruta, encoding="utf-8", newline="") as f:
                 lecturas[nombre] = list(csv.DictReader(f, delimiter="\t"))
-        elegidas = curador.muestra(lecturas, args.n, args.semilla)
+        excluir = (curador.leer_pares_de_red(args.fuera_de)
+                   if args.fuera_de else None)
+        elegidas = curador.muestra(lecturas, args.n, args.semilla, excluir)
         con = bdb.conectar_lectura(args.db or rutas.ruta("grn.db"))
         try:
             items, vecinas, llave = curador.items_del_jurado(
@@ -603,6 +605,11 @@ def cmd_muestra_curador(args):
         return ENTRADA
     validas = sum(1 for filas in lecturas.values() for f in filas
                   if f["estado"] == "valida")
+    if excluir:
+        fuera = sum(1 for filas in lecturas.values() for f in filas
+                    if f["estado"] == "valida" and curador.pares_de(f) & excluir)
+        log("%d pares en la red de --fuera-de; %d relaciones válidas tienen "
+            "un par en ella y no entran al sorteo." % (len(excluir), fuera))
     log("%d relaciones válidas en %d lecturas; en la muestra: %d (%d con más "
         "de una oración citada, %d dadas por más de un lector)."
         % (validas, len(lecturas), len(items),
@@ -888,6 +895,9 @@ def main(argv=None):
                     help="De qué relación sale cada ítem; no va al modelo.")
     mu.add_argument("--db", default=None,
                     help="La base; por omisión <datos>/grn.db.")
+    mu.add_argument("--fuera-de", dest="fuera_de", default=None,
+                    help="Un red.tsv por par de locus: solo se sortean las "
+                         "relaciones sin ningún par en esa red.")
     mu.set_defaults(func=cmd_muestra_curador)
 
     ca = sub.add_parser("calibracion",

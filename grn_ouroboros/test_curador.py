@@ -605,6 +605,37 @@ class PruebasMuestra(unittest.TestCase):
                          ("x1|x0", ["dos", "uno"], "regulates"))
         self.assertTrue(all(r["estado"] == "valida" for r in todas))
 
+    def test_fuera_de_una_red(self):
+        def con_locus(fila, reg, blanco):
+            return dict(fila, locus_regulador=reg, locus_blanco=blanco)
+        lecturas = {"uno": [
+            con_locus(_fila("11", "x0", "regA", "opeA"), "PA0001", "PA0003"),
+            con_locus(_fila("11", "x1", "regA", "opeB"), "PA0001",
+                      "PA0004|PA0005"),
+            con_locus(_fila("22", "x0", "opeA", "regA"), "PA0003", "PA0001"),
+            con_locus(_fila("33", "x0", "regA", "tag"), "PA0001", "PA0002")]}
+        self.assertEqual(len(curador.muestra(lecturas, 99, 1)), 4)
+        # Fuera la que está en la red, y la del operón con un gen en ella; la
+        # flecha contraria sí entra: es otra relación.
+        quedan = curador.muestra(lecturas, 99, 1, {("PA0001", "PA0003"),
+                                                   ("PA0001", "PA0005")})
+        self.assertEqual(sorted(r["pmid"] for r in quedan), ["22", "33"])
+        self.assertEqual(curador.pares_de(lecturas["uno"][1]),
+                         {("PA0001", "PA0004"), ("PA0001", "PA0005")})
+
+    def test_lee_los_pares_de_una_red(self):
+        import tempfile
+        ruta = os.path.join(tempfile.mkdtemp(), "red.tsv")
+        with io.open(ruta, "w", encoding="utf-8", newline="") as f:
+            f.write("tf\tblanco\tsigno\nPA0001\tPA0003\tactivates\n"
+                    "PA0001\tPA0003\trepresses\nPA0002\tPA0527.1\tx\n")
+        self.assertEqual(curador.leer_pares_de_red(ruta),
+                         {("PA0001", "PA0003"), ("PA0002", "PA0527.1")})
+        with io.open(ruta, "w", encoding="utf-8", newline="") as f:
+            f.write("a\tb\n")
+        with self.assertRaises(ValueError):
+            curador.leer_pares_de_red(ruta)
+
     def test_el_sorteo_es_fijo_y_no_depende_del_orden(self):
         a = curador.muestra(self.lecturas, 2, 7)
         al_reves = dict((k, list(reversed(v)))

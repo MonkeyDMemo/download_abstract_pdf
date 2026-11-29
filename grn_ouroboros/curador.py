@@ -802,9 +802,33 @@ COLUMNAS_LLAVE_MUESTRA = ["id_item", "pmid", "oraciones", "regulador",
                           "tipo", "citas_agregadas", "lectores"]
 
 
-def muestra(lecturas, n, semilla):
+def pares_de(fila):
+    """Los pares (locus regulador, locus blanco) de una relación: un blanco
+    que es un operón da uno por gen, como en `etapa2/red_curador.py`."""
+    regs = [x.strip() for x in (fila.get("locus_regulador") or "").split("|")
+            if x.strip()]
+    blancos = [x.strip() for x in (fila.get("locus_blanco") or "").split("|")
+               if x.strip()]
+    return set((a, b) for a in regs for b in blancos if a != b)
+
+
+def leer_pares_de_red(ruta):
+    """Los pares (tf, blanco) de un `red.tsv` por par de locus (las carpetas
+    que escribe `etapa2/red_curador.py --carpeta-contraste`)."""
+    with io.open(ruta, encoding="utf-8-sig", newline="") as f:
+        lector = csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE)
+        if not {"tf", "blanco"} <= set(lector.fieldnames or []):
+            raise ValueError("La red no trae las columnas tf y blanco.")
+        return set(((r["tf"] or "").strip(), (r["blanco"] or "").strip())
+                   for r in lector)
+
+
+def muestra(lecturas, n, semilla, excluir=None):
     """`n` relaciones válidas distintas, al azar con `semilla`, de las que
     dan los lectores.
+
+    Con `excluir` (pares de locus), no entra una relación con algún par en
+    él: sirve para sortear solo lo que el lector agrega a una red.
 
     `lecturas` es {nombre del lector: filas de su `relaciones.tsv`}. Una
     relación es la misma si tiene el mismo artículo, las mismas citas y los
@@ -818,6 +842,8 @@ def muestra(lecturas, n, semilla):
     for lector in sorted(lecturas):
         for fila in lecturas[lector]:
             if fila["estado"] != "valida":
+                continue
+            if excluir and pares_de(fila) & excluir:
                 continue
             llave = (fila["pmid"], "|".join(sorted(fila["oraciones"]
                                                  .split("|"))),
