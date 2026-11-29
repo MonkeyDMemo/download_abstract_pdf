@@ -267,6 +267,10 @@ class Evidencia(object):
             self._por_par = dict((k, sorted(v)) for k, v in por_par.items())
         return self._por_par
 
+    def filas(self, locus_a, locus_b):
+        """[(pmid, oración)] del par, en orden de PMID."""
+        return list(self._indice().get(frozenset((locus_a, locus_b)), []))
+
     def de(self, locus_a, locus_b, excluir_pmid=None, maximo=MAX_EVIDENCIA):
         """Hasta `maximo` oraciones de otros artículos: una por artículo
         primero, en orden de PMID; luego las demás."""
@@ -465,6 +469,47 @@ def crear_llamadores(region, perfil_aws, sistemas_, version=1):
                                 modelo=m, region=region,
                                 perfil_aws=perfil_aws))
         for n, (m, c, _v, _a) in de_version(version).items())
+
+
+JUECES = ("lector", "lector_b", "coordinador")
+
+
+def separar(ruta_hoja, carpeta, ruta_contexto=None):
+    """Escribe en `carpeta/jueces/<juez>/anotaciones.csv` lo que anotó cada
+    juez del sistema (lector, segundo lector, coordinador), desde
+    `veredictos.jsonl`, para votarlos con `grn_verificacion.cli jurado`. Sin
+    llamar a ningún modelo. Devuelve {juez: anotaciones válidas}."""
+    from grn_ouroboros import calibracion, contexto
+    items = calibracion.leer_hoja(ruta_hoja)
+    if ruta_contexto:
+        anotar._con_contexto(items, contexto.para_hoja(items, ruta_contexto))
+    por_id = {}
+    with io.open(os.path.join(carpeta, anotar.VEREDICTOS),
+                 encoding="utf-8") as f:
+        for linea in f:
+            r = json.loads(linea)
+            por_id[r["id_item"]] = r["valor"]
+    faltan = sum(1 for it in items if it["id_item"] not in por_id)
+    if faltan:
+        raise ValueError("%d ítems de la hoja no tienen veredicto en esa "
+                         "carpeta." % faltan)
+    validas = collections.OrderedDict()
+    for juez in JUECES:
+        resultados = {}
+        for it in items:
+            pasos = [p for p in por_id[it["id_item"]]["trayectoria"]
+                     if p["subagente"] == juez]
+            obj = pasos[0]["respuesta"] if pasos else None
+            resultados[it["id_item"]] = anotar.juzgar(
+                it, {"texto": json.dumps(obj) if isinstance(obj, dict)
+                     else ""})
+        destino = os.path.join(carpeta, "jueces", juez)
+        os.makedirs(destino, exist_ok=True)
+        anotar.escribir_anotaciones(
+            os.path.join(destino, anotar.ANOTACIONES), items, resultados)
+        validas[juez] = sum(1 for v in resultados.values()
+                            if not v["abstencion"])
+    return validas
 
 
 def respaldos(veredictos):

@@ -486,6 +486,17 @@ def cmd_jurado_subagentes(args):
     return codigo
 
 
+def cmd_separar_subagentes(args):
+    try:
+        validas = subagentes.separar(args.hoja, args.carpeta, args.contexto)
+    except (ValueError, OSError) as e:
+        log("ERROR: %s" % e)
+        return ENTRADA
+    for juez, n in validas.items():
+        log("%s: %d anotaciones válidas" % (juez, n))
+    return BIEN
+
+
 # --------------------------------------------------------------- curar
 
 def _pmids_de(ruta):
@@ -1004,6 +1015,14 @@ def main(argv=None):
     js.add_argument("--version", type=int, default=1,
                     help="1: un lector; 2: dos lectores (Qwen y gpt-oss-20b).")
     js.set_defaults(func=cmd_jurado_subagentes)
+
+    sp = sub.add_parser("separar-subagentes",
+                        help="Las anotaciones de cada juez del jurado de "
+                             "subagentes, para votarlas.")
+    sp.add_argument("--hoja", required=True)
+    sp.add_argument("--carpeta", required=True)
+    sp.add_argument("--contexto", default=None)
+    sp.set_defaults(func=cmd_separar_subagentes)
 
     mu = sub.add_parser("muestra-curador",
                         help="Una muestra al azar de las relaciones "

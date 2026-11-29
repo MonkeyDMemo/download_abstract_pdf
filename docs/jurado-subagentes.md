@@ -196,3 +196,44 @@ menos la del v1, retiene al menos 80 %), pero la diferencia con el jurado v1
 (2 puntos de precisión, 1 de retención) está dentro del ruido y se eligió con
 estos mismos datos: la tanda 3 decide. Gasto de la fase 2: US$0.84 de
 US$4.00.
+
+## El servidor MCP, hecho (29-nov)
+
+`grn_ouroboros/mcp_servidor.py` (SDK `mcp` 2.1.1, el de `.venv-ouroboros`;
+en el servidor del laboratorio está la misma versión). Cuatro herramientas de
+solo lectura:
+
+| Herramienta | Qué devuelve |
+|---|---|
+| `buscar_locus(nombre)` | El locus de PAO1, con sinónimos y la capa de alias |
+| `relaciones_de(gen, maximo)` | Las aristas de la corrida 29 que tocan el gen, ordenadas por nivel (alta, media, al_reves, sin_respaldo) |
+| `evidencia_del_par(regulador, blanco, maximo)` | Oraciones del corpus con ese par, con su PMID |
+| `juzgar_oracion(oracion, entidad_1, entidad_2, anterior, siguiente)` | El veredicto del jurado de subagentes v3 (voto 1 de 3), lo de cada juez, el respaldo en el corpus y el costo. **Solo con `--con-juez`** |
+
+Comprobado con un cliente MCP por stdio, en la laptop: las tres de lectura con
+los datos reales (rhlR: 393 aristas; lasR–rhlR: 203 oraciones), y
+`juzgar_oracion` con dos oraciones inventadas (un mutante: `si`, `1>2`, `+`,
+los tres jueces de acuerdo; una clonación: `no`), US$0.006 en total.
+
+Cómo se conecta un cliente (Claude Desktop, Hermes u otro que hable MCP por
+stdio):
+
+```json
+{"mcpServers": {"regulotron": {
+  "command": "C:/…/download_abstract_pdf/.venv-ouroboros/Scripts/python.exe",
+  "args": ["-m", "grn_ouroboros.mcp_servidor"],
+  "cwd": "C:/…/download_abstract_pdf"}}}
+```
+
+Con el juez: `"args": ["-m", "grn_ouroboros.mcp_servidor", "--con-juez",
+"--perfil-aws", "default", "--tope-usd", "0.5"]`. El tope es por proceso, y
+las subllamadas se guardan en `salidas/ouroboros/mcp/` (la misma pregunta no
+se paga dos veces).
+
+**En el servidor del laboratorio** (pendiente, después del push): las tres de
+lectura, sin juez (allí no hay llaves de AWS), con
+`--http --puerto 8765`, que escucha solo en 127.0.0.1; cada quien entra con
+`ssh -L 8765:127.0.0.1:8765 <alias>` y apunta su cliente a
+`http://127.0.0.1:8765/mcp`. Falta copiar `red_juez.tsv` de la corrida 29
+(se hizo en la laptop). El juez en el servidor necesita la versión con el
+modelo local o una cuenta de AWS del laboratorio; lo decide el doctor.
