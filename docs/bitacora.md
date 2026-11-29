@@ -8,6 +8,25 @@ Para el detalle técnico de cada punto está
 
 ---
 
+## 28 de noviembre de 2026 — los artículos que cita la base, con la corrida 29
+
+`cobertura_articulo` en el servidor (`4b65f8a`) sobre la corrida 29, solo
+conteos. Las 1 560 filas de la cifra principal, según el artículo que citan:
+
+| | Corrida 27 | Corrida 29 |
+|---|---|---|
+| Artículo citado con texto completo | 968 | 992 |
+| … y la relación está en una misma oración | 306 | 346 |
+| Artículo citado solo con resumen | 230 | 206 |
+| Solo artículos fuera del corpus | 362 | 362 |
+
+- 24 filas pasaron de «solo resumen» a «texto completo» con los PDF nuevos.
+- Con el artículo completo en mano, la relación está en una misma oración en
+  35 % de las filas (eran 32 %); en 39 % solo aparece el regulador.
+- Lo de fuera no cambia: 92 artículos, 79 en la búsqueda amplia de PubMed.
+
+---
+
 ## 27 de noviembre de 2026 (noche) — el agente curador sobre la corrida 29
 
 Segunda prueba, con protocolo escrito antes de leer (`docs/agente-curador.md`,
