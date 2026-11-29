@@ -6,7 +6,7 @@ encabezado: Memoria técnica · GRN de P. aeruginosa PAO1 desde la literatura
 autor: Guillermo Resendiz
 asesor: Dr. Edgardo Galán-Vásquez
 institucion: IIMAS, UNAM
-version: v0.6 (borrador) · 27-nov-2026
+version: v0.7 (borrador) · 29-nov-2026
 -->
 
 ## Ficha técnica
@@ -23,8 +23,8 @@ version: v0.6 (borrador) · 27-nov-2026
 | Referencias para evaluar | base curada del laboratorio (5,584 filas; 2,077 exigibles), muestra ciega (tanda 1: 198 de desarrollo; tanda 2: 100 de prueba), patrón de oro (190), CollecTF (333 pares) |
 | Núcleo | Python ≥ 3.8, solo biblioteca estándar, SQLite |
 | Entornos aparte | `.venv` (torch, transformers) para BioBERT; `.venv-nlp` (spaCy) para la sintaxis; `.venv-pdf` (PyMuPDF) para el texto de los PDF; `.venv-ouroboros` (Strands): Ollama en el servidor y Amazon Bedrock desde la laptop |
-| Pruebas | 2,124 en la raíz, 540 en `etapa2/` y 374 en `grn_ouroboros/` |
-| Estado al 27-nov | recall dirigido contra la base curada: 41.2 % (corrida 4) → 50.8 % (corrida 29); 55.6 % sumando el agente curador (exploratorio). Tanda 2 cerrada en 100 ítems; jurado de 3 agentes como juez. Nube: unos US$44 de un tope de US$45 |
+| Pruebas | 2,150 en la raíz, 540 en `etapa2/` y 394 en `grn_ouroboros/` |
+| Estado al 29-nov | recall dirigido contra la base curada: 41.2 % (corrida 4) → 50.8 % (corrida 29); 55.6 % sumando el agente curador (exploratorio). Tanda 2 cerrada en 100 ítems; jurado de 3 agentes como juez. Tanda 3 (100 relaciones del agente curador) lista para el experto. Jurado de subagentes y servidor MCP (exploratorios). Nube: unos US$45.5 de un tope de US$67 |
 
 ## 1. Objetivo y alcance
 
@@ -649,8 +649,13 @@ Las corridas conviven; la red oficial sigue siendo la corrida 4.
   de, a lo más, 13 artículos que esa búsqueda no encuentra.
 - Lectura: lo que falta está fuera del texto que tenemos (artículos que no se
   han bajado y, probablemente, material suplementario), no en un mejor modelo.
+- **Con la corrida 29** (28-nov, conteo en el servidor): 992 de las 1,560
+  filas citan un artículo que el corpus tiene con texto completo (eran 968),
+  206 uno que solo tiene resumen (eran 230) y 362 solo artículos de fuera.
+  Con el texto completo en mano, los dos genes están en una misma oración en
+  35 % de esas filas; en 39 % el artículo solo nombra al regulador.
 
-## 7. Ouroboros: el agente v0, el jurado v1 y el agente curador
+## 7. Ouroboros: el agente v0, el jurado v1, el agente curador y el jurado de subagentes
 
 <!-- figura: ouroboros | Figura 6. Ouroboros: agente Strands con Qwen3-8B local; salida validada contra el esquema o abstención. -->
 ```mermaid
@@ -772,11 +777,74 @@ no cumplió la regla de retención y no juzga solo.
   lectores solos aciertan 528 de 555 (95 %), y el signo que agregan a la red
   acierta 91 %.
 - **Reservas:** el jurado es de las mismas familias que los lectores, así
-  que es una segunda opinión y no un juez independiente; no hay revisión
-  humana del agente (la anotación experta está cerrada); la base ya se usó
+  que es una segunda opinión y no un juez independiente; la base ya se usó
   varias veces para medir.
+- **Tanda 3 (en curso):** para tener la precisión medida por un humano, 100
+  relaciones que el agente agrega a la red (las que no tienen ningún par en
+  la red de la corrida 29), sorteadas con semilla fija de 9,845 válidas, de
+  86 artículos, para el mismo experto, a ciegas (`docs/protocolo-tanda3.md`).
+  La regla de lectura se fijó antes: al menos 72.9 % (lo que deja pasar el
+  jurado en la tanda 2) es «tan confiable como el jurado»; menos de 47.8 %
+  (la red sin filtro), «no más confiable que la red». El jurado v1 (US$0.24)
+  y el jurado de subagentes (7.2, US$0.38) ya leyeron la hoja; sus
+  respuestas no se miran hasta medir.
 - **Costo:** lectura completa del corpus US$6.95; la segunda prueba solo
   leyó lo nuevo (US$0.72). Jurado de cada muestra, US$0.48.
+
+### 7.2 El jurado de subagentes (exploratorio)
+
+Un juez de la rúbrica hecho de agentes de Strands con tareas chicas
+(`grn_ouroboros/subagentes.py`, `docs/jurado-subagentes.md`):
+
+| Subagente | Modelo | Qué decide |
+|---|---|---|
+| Nombres | Qwen3-235B | qué es cada entidad en el texto, con lo que el diccionario dice de su nombre (locus, producto, operón) |
+| Lector y segundo lector | Qwen3-235B y gpt-oss-20b | la anotación completa, con el prompt v1 |
+| Dirección | gpt-oss-120b | solo quién regula a quién y el signo |
+| Coordinador | gpt-oss-120b | el veredicto, con los informes |
+| Evidencia | Qwen3-235B | cuántas oraciones de otros artículos sobre el mismo par coinciden o contradicen; corre después del veredicto y no lo cambia («respaldo en el corpus») |
+
+- **Los documentos se consultan, no se aprenden:** ningún modelo se entrena;
+  no usa la base curada ni los juicios del experto.
+- **Desarrollo en la tanda 1** (contra el experto, solo conteos):
+
+| Versión | Precisión | Retiene |
+|---|---|---|
+| v1: un lector y coordinador | 97.4 % (75/77) | 71.4 % |
+| v2: más un segundo lector | 97.4 % (74/76) | 70.5 % |
+| **v3: voto de lector, segundo lector y coordinador, 1 de 3** | **95.6 % (87/91)** | **82.9 %** |
+| Jurado v1 (referencia) | 93.6 % (88/94) | 83.8 % |
+
+- El coordinador resultó más estricto que el experto; votar sus tres jueces
+  no costó nada (las respuestas ya estaban). La v3 se congeló y se mide una
+  vez en la tanda 3; su regla: reemplaza al jurado v1 como juez exploratorio
+  si iguala su precisión y retiene al menos 80 %. La diferencia en la tanda 1
+  está dentro del ruido y se eligió con esos datos.
+- **Costo:** US$0.0028 por oración en la fase de humo; US$1.28 en total por
+  las fases 1 a 3 (de un tope de US$5.30).
+
+### 7.3 El servidor MCP
+
+`grn_ouroboros/mcp_servidor.py` expone la red y el juez a cualquier agente
+que hable el Model Context Protocol (Claude Desktop, Hermes, Strands), y es
+la base de la plataforma (Regulotron):
+
+| Herramienta | Qué devuelve |
+|---|---|
+| `buscar_locus(nombre)` | el locus de PAO1, con sinónimos y la capa de nombres |
+| `relaciones_de(gen)` | las aristas de la corrida 29 que tocan el gen, por nivel de confianza |
+| `evidencia_del_par(regulador, blanco)` | las oraciones del corpus con ese par, con su PMID |
+| `juzgar_oracion(oración, entidad_1, entidad_2)` | el veredicto del jurado de subagentes v3; apagado por omisión |
+
+- **Solo lectura.** Nadie cambia la red desde el MCP, y el servidor no conoce
+  la base curada, las tandas ni los juicios del experto.
+- **El juez cuesta y se pide:** `--con-juez`, con tope de gasto por proceso y
+  caché (la misma pregunta no se paga dos veces). Solo se le manda texto
+  publicado.
+- **En el servidor del laboratorio** corre por HTTP en 127.0.0.1, sin el juez
+  (allí no hay llaves de AWS); se entra por un túnel SSH. Comprobado el
+  29-nov desde la laptop por el túnel. El juez allí necesita el modelo local
+  o una cuenta de AWS del laboratorio.
 
 ## 8. Decisiones
 
@@ -801,6 +869,10 @@ Formato: se decidió X; la alternativa Y se activa con el parámetro Z.
 | Nombres nuevos en una capa aparte (`alias_adicionales.tsv`), reconocidos solo como `kinB` o `KinB` | editar `genes_pao1.tsv` | `exportar --alias-adicionales` (método `+alias`) | `etapa2/` está congelada; sin distinguir mayúsculas, `pcr2` casaba con el vector pCR2.1 |
 | Pseudomonas Genome DB no se raspa | navegador automático | — | desafío de Cloudflare y `robots.txt`; la anotación completa se pide a su curador |
 | El agente curador marca y suma, no reemplaza la red | red solo del agente | `etapa2/red_curador.py --unir-con` | se mide unido a la red y la red oficial no cambia |
+| Precisión del agente curador con 100 relaciones anotadas por el experto (tanda 3) | solo el jurado | — | el jurado es de las mismas familias que los lectores |
+| Jurado de subagentes v3: voto de tres jueces, 1 de 3 | el coordinador solo (v1, v2) | `jurado-subagentes --version`, `separar-subagentes` | el coordinador solo retenía 71 % en la tanda 1 |
+| La evidencia de otros artículos no cambia el veredicto | que el juez la use | — | la rúbrica juzga lo que dice el texto, no si la relación es cierta |
+| Servidor MCP de solo lectura, juez apagado por omisión | juez siempre prendido | `mcp_servidor --con-juez --tope-usd` | el juez gasta con las llaves de quien lo corre |
 
 Detalle de cada decisión: `docs/decisiones.md`.
 
@@ -831,6 +903,9 @@ python -m grn_bronce.cli exportar --con-pdf --alias-adicionales --rehacer --cons
 python flujo.py --corrida 29 --reusar-de salidas/flujo/corrida27_run22
 python -m unittest discover
 python visor_red.py --carpeta salidas/flujo/corrida4_run22 --salida visor.html
+.venv-ouroboros/Scripts/python -m grn_ouroboros.cli jurado-subagentes --version 2 --hoja H --salida S --tope-usd 1
+.venv-ouroboros/Scripts/python -m grn_ouroboros.mcp_servidor            # stdio
+.venv-ouroboros/Scripts/python -m grn_ouroboros.mcp_servidor --http     # 127.0.0.1:8765/mcp
 ```
 
 El paso `juez` necesita correr Ouroboros entre dos pasadas: el agente v0 en el
@@ -843,7 +918,7 @@ servidor o el jurado en Bedrock. Los comandos están en `docs/ouroboros-v0.md`,
 | Aristas en `red.tsv` | 8,827 |
 | Oraciones candidatas y aristas, corrida 20 | 37,405 y 10,054 |
 | Oraciones candidatas y aristas, corrida 29 | 56,889 y 13,065 |
-| Pruebas de la raíz | 2,124 OK |
+| Pruebas de la raíz | 2,150 OK (127 omitidas) |
 | Recall dirigido (servidor) | 642/1,560 (corrida 4); 689 (corrida 20); 793 (corrida 29) |
 
 Contraste y muestra ciega en el servidor: `docs/servidor-cierre.md`.
@@ -880,6 +955,9 @@ curar`): `docs/agente-curador.md`.
   mirarla, pero sus cifras son de desarrollo, no de prueba independiente.
 - **Un solo anotador experto;** acuerdo entre anotadores en curso (50 ítems,
   segunda anotadora).
+- **El agente curador y el jurado de subagentes aún sin cifra de prueba:**
+  las dos se miden con la tanda 3; con 100 ítems el margen es de unos ±10
+  puntos.
 - **Tesis:** el agente curador con revisión humana, clasificador propio
   entrenado con las oraciones que calificó el jurado, ampliar el corpus a los
   ~14,500 artículos del tema, material suplementario, ajuste fino del juez
@@ -897,6 +975,8 @@ curar`): `docs/agente-curador.md`.
 | Huella | SHA-256 de un archivo o de un conjunto de entradas |
 | Idempotente | correrlo dos veces no repite trabajo ni cambia el resultado |
 | Jurado | tres agentes LLM que juzgan la misma oración; el veredicto sale por votos |
+| Jurado de subagentes | juez hecho de agentes con tareas chicas (nombres, lectores, dirección, coordinador, evidencia) |
+| MCP | Model Context Protocol: la forma estándar en que un agente LLM llama herramientas de otro programa |
 | κ de Cohen | acuerdo entre dos anotadores corregido por azar |
 | Locus tag | identificador del gen en PAO1, p. ej. PA1430 |
 | Agente curador | lector LLM de un artículo entero que propone relaciones citando sus oraciones; exploratorio |
@@ -936,6 +1016,13 @@ curar`): `docs/agente-curador.md`.
   (27-nov), con su regla, antes de leer el corpus. En las dos, dos jueces de
   la muestra tocaron su tope y se terminaron desde la caché con unos centavos
   más; el jurado de cada muestra quedó dentro de su gasto previsto.
+- **Protocolo de la tanda 3 (27 y 28-nov-2026),** escrito antes de sortear. Fe
+  de erratas: el primer sorteo salió con identificadores que la página del
+  experto no acepta y se repitió con la misma semilla (la misma muestra). La
+  enmienda 1 registra las huellas de la hoja; la 2, el jurado v1 sobre la
+  hoja; la 3, el jurado de subagentes v3, congelado con la tanda 1.
+- **Jurado de subagentes:** su diseño, regla, fases y topes, escritos antes de
+  programar; cada versión, anotada antes de correrla.
 
 ## Anexo C. Documentos de referencia
 
@@ -952,5 +1039,7 @@ curar`): `docs/agente-curador.md`.
 | `docs/ouroboros-v0.md` | guía de Ouroboros |
 | `docs/protocolo-mejoras-nov.md` | reglas de las mejoras de noviembre y sus desviaciones |
 | `docs/agente-curador.md` | diseño, desarrollo, protocolos y resultados del agente curador |
+| `docs/protocolo-tanda3.md` | la tanda 3: la precisión del agente curador con el experto |
+| `docs/jurado-subagentes.md` | el jurado de subagentes y el servidor MCP |
 | `grn_bronce/recursos/PROCEDENCIA.md` | de dónde sale cada recurso del bronce, incluida la capa de nombres |
 | `docs/reunion-asesor-23oct.md` | hoja de entrega con decisiones por omisión |
