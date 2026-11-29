@@ -482,6 +482,55 @@ relaciones famosas, que ya se resolvían.
 El bronce todavía no lee la capa. Para que la red la use hay que subir la
 versión de la identificación y hacer una corrida nueva.
 
+## Segunda prueba (27-nov-2026): la corrida 29, la cita completada y los alias
+
+Escrita antes de leer. El usuario la aprobó el 27-nov («hagámoslo»), dentro
+del plan de la semana. Sigue siendo trabajo exploratorio de la tesis.
+
+### Qué cambia respecto de la primera prueba
+
+- **El texto:** la corrida 29 del bronce (más PDF y la capa de alias), no
+  la 27. Su red es la referencia.
+- **La comprobación de las relaciones:** `curar --completar-citas
+  --alias-adicionales`. Las dos reglas se diseñaron en los 312 artículos de
+  desarrollo (sección «Después de la prueba») y no se tocan después de ver
+  la base.
+- **Lo demás queda igual:** prompt `curador_v0.md` (sha256 con saltos LF
+  `0cf509b13c4cb0f7cae9272ffc8dfa0c0298b33a76378e76fe6126470462721d`), gpt-oss-120b con `lector_razonador`, Qwen3-235B con `lector`,
+  us-west-2. Las lecturas de la primera prueba se reutilizan de la caché:
+  solo se leen los 154 bloques cuyo texto cambió, por lector.
+
+### Qué se contrasta, una sola vez
+
+`c29_locus` (la red de la corrida 29 reescrita por par de locus; tiene que
+dar 793 dirigidas, como la original) contra `c29_union` (esa red más los dos
+lectores). Secundarias, sin regla: `c29_curador`, `c29_union_acuerdo`,
+`c29_union_gptoss`, `c29_union_qwen`.
+
+### La regla
+
+La misma de la primera prueba, con los umbrales de la corrida 29: aporta si
+gana al menos 47 filas dirigidas o al menos 60 con signo de acuerdo, y pasa
+las dos guardas.
+
+1. El acuerdo del signo nuevo pasa de 73.4 % (539 de 734: lo que acierta
+   decir siempre «activa» en la corrida 29).
+2. El jurado v1 confirma al menos 24.6 % de una muestra de 200 relaciones
+   válidas (semilla 20261127): lo que confirma de las aristas de la corrida
+   29 (3 218 de 13 065).
+
+### Lo que ya se sabía al escribir esto
+
+- El resultado de la primera prueba (aporta, +49 filas, +102 signos) y que
+  las dos reglas nuevas dan 14 a 16 % más relaciones válidas en desarrollo.
+- La base ya se usó dos veces con el agente y la red; se declara.
+
+### Gasto
+
+Lectura: topes de US$0.45 (gpt-oss-120b) y US$0.65 (Qwen3-235B). Jurado de
+la muestra: US$0.20, 0.10 y 0.20. En total, a lo más US$1.6; la nube va en
+unos US$42.8 de US$45.
+
 ## Lo que la v0 no hace
 
 - **No aprende de la base curada.** Es de cero ejemplos. Aprender de ella
