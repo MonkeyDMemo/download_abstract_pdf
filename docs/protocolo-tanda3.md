@@ -189,3 +189,12 @@ v1 como juez exploratorio si su precisión es al menos la del v1 y retiene al
 menos 80 % de las correctas; si empatan, se queda el v1. Como en la enmienda
 2, sus respuestas no se miran ítem por ítem antes de medir; solo el gasto y
 cuántos ítems juzgó. El respaldo en el corpus se reporta en conteos.
+
+**Hecho el 28-nov.** 100 ítems, ninguna abstención, US$0.38 (de US$0.80).
+Votos en `tanda3/subagentes/votos/anotaciones.csv`, con respaldo en el
+servidor. El registro de la corrida imprime el respaldo en el corpus en
+conteos: de los ítems donde el coordinador vio relación, 19 tenían oraciones
+de otros artículos (16 con alguna que coincide, 6 con alguna que contradice);
+el resto no tenía oraciones del par o no tenía locus. Esos estados también
+dicen, en total, cuántos ítems vio el coordinador sin relación; es un
+conteo agregado y no se usa para nada antes de medir.

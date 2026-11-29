@@ -8,6 +8,24 @@ Para el detalle técnico de cada punto está
 
 ---
 
+## 28 de noviembre de 2026 (noche) — el jurado de subagentes, fases 1 a 3
+
+`docs/jurado-subagentes.md` y la enmienda 3 de `docs/protocolo-tanda3.md`.
+
+- **Fase 1:** 20 ítems, US$0.056 (US$0.0028 por ítem, la mitad de lo
+  estimado), sin abstenciones.
+- **Fase 2 (tanda 1):** la v1 da 97.4 % de precisión pero retiene 71.4 %; la
+  v2 (segundo lector) no mejora. El voto de sus tres jueces con al menos 1 de
+  3 da **95.6 % y retiene 82.9 %** (jurado v1: 93.6 % y 83.8 %); se congela
+  como v3. US$0.84.
+- **Fase 3:** la v3 leyó la hoja de la tanda 3 antes del experto, US$0.38. Se
+  mide con su anotación.
+- **Gasto del día en el jurado de subagentes:** US$1.28; la nube va en unos
+  US$45.5 de US$67. La fase 4 (las 1 765 aristas nuevas, ~US$4–5) espera a
+  la tanda 3.
+
+---
+
 ## 28 de noviembre de 2026 — el jurado de subagentes: diseño y presupuesto
 
 El usuario propuso un juez hecho de subagentes que razonan sobre la oración y
