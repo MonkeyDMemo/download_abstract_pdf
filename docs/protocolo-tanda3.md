@@ -145,3 +145,17 @@ us-west-2; umbral 1 de 3. Topes: US$0.15, 0.08 y 0.15 (a lo más US$0.38).
 Sus anotaciones van a `salidas/ouroboros/curador/tanda3/jurado/` y solo se
 leen con `precision_curador --jurado`, después de que el experto termine.
 Antes de eso solo se reporta el gasto y cuántos ítems juzgó cada juez.
+
+**Hecho el 27-nov.** Los tres jueces juzgaron los 100 ítems sin tocar su tope:
+gpt-oss-120b US$0.0950, gpt-oss-20b US$0.0552, Qwen3-235B US$0.0931; en total
+US$0.24. Los votos unidos están en `tanda3/jurado/votos/anotaciones.csv`
+(respaldo en el servidor). Sus cifras no se miraron: se leen con
+`precision_curador --jurado` cuando el experto termine.
+
+Al medir:
+
+    python -m grn_verificacion.precision_curador \
+      --anotacion <CSV del experto> \
+      --llave salidas/ouroboros/curador/tanda3/llave.csv \
+      --jurado salidas/ouroboros/curador/tanda3/jurado/votos/anotaciones.csv \
+      --json salidas/ouroboros/curador/tanda3/precision.json
