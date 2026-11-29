@@ -157,3 +157,37 @@ corrida 27 no tenía** (1 415 llamadas por juez, unos US$3.3), con el mismo
 tope de US$3.5 (gpt-oss-120b 1.32, gpt-oss-20b 0.80, Qwen3-235B 1.38). Las
 478 aristas que ya estaban y ahora sostiene otra oración quedan sin
 veredicto y se reportan aparte como «no juzgadas», no como «sin respaldo».
+
+## Desviación 4 (29-nov-2026): el corpus amplio de la búsqueda de PubMed
+
+Antes de bajar nada. El usuario lo aprobó el 29-nov.
+
+- **Por qué:** con el texto de `v0-agosto` el techo del dirigido es 887 de
+  1 560 (56.9 %), y 362 filas solo citan artículos que el corpus no tiene.
+  La búsqueda amplia del tema (la del 27-nov, 14 518 PMID) contiene 79 de
+  esos 92 artículos, que sostienen 158 filas; se supo por un conteo en el
+  servidor, sin sacar la lista de la base. Se baja la búsqueda entera, no
+  esos 79: la selección no usa la base.
+- **La consulta,** registrada como `pa_tema_amplio` y corrida con fecha de
+  publicación hasta el 2026/11/27, la misma de la lista:
+
+      "Pseudomonas aeruginosa"[Title/Abstract] AND (regulat*[tiab] OR
+      transcription*[tiab] OR repress*[tiab] OR activat*[tiab] OR
+      "gene expression"[tiab] OR promoter*[tiab] OR regulon*[tiab] OR
+      "quorum sensing"[tiab] OR "two-component"[tiab] OR "sigma factor"[tiab])
+
+- **Qué se hace, en orden:** resúmenes que falten (PubMed), XML de PMC,
+  PDF abiertos (PMC, Europe PMC, Unpaywall) hasta donde alcance el tiempo,
+  y después un corpus congelado (`amplio-20261127`) y una corrida nueva del
+  bronce con el mismo método de la corrida 29
+  (`baseline-deterministico+pdf+alias`).
+- **Qué se reporta:** el dirigido sobre las 1 560 filas al lado de la
+  corrida 29 (793), el techo, cuántas aristas tiene la red y cuántas
+  aristas nuevas salen solo de artículos fuera de `v0-agosto`. La red crece
+  mucho, así que su precisión sin filtro puede bajar: se reporta el nivel
+  del jurado de las aristas nuevas, no solo la cobertura.
+- **El jurado:** el que salga de la tanda 3, sobre las aristas nuevas y las
+  oraciones sin juzgar de la corrida 29, con tope de US$15 en total; antes
+  de lanzarlo se le dice al usuario cuántas oraciones son y cuánto cuesta.
+- **Qué no se hace:** no se ajusta ninguna regla del bronce después de ver
+  el contraste, ni se elige un subconjunto del corpus amplio con la base.
