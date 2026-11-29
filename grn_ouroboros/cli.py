@@ -569,6 +569,9 @@ def cmd_muestra_curador(args):
             anotar.validar_salida(ruta)
         if args.n < 1:
             raise ValueError("--n es un entero positivo.")
+        if args.primer_numero < 1 or not args.prefijo_id.isalpha():
+            raise ValueError("--prefijo-id son letras y --primer-numero un "
+                             "entero positivo.")
         if len(args.lector) != len(args.relaciones):
             raise ValueError("Va un --lector por cada --relaciones.")
         if len(set(args.lector)) != len(args.lector):
@@ -587,7 +590,8 @@ def cmd_muestra_curador(args):
                 lambda pmid: curador.leer_articulo(con, args.corrida_bronce,
                                                    pmid),
                 lambda pmid, fuente, num: bdb.vecinas(
-                    con, args.corrida_bronce, pmid, fuente, num))
+                    con, args.corrida_bronce, pmid, fuente, num),
+                prefijo=args.prefijo_id, inicio=args.primer_numero)
         finally:
             con.close()
         _escribir_csv(args.hoja, rubrica.COLUMNAS_HOJA, items)
@@ -895,6 +899,11 @@ def main(argv=None):
                     help="De qué relación sale cada ítem; no va al modelo.")
     mu.add_argument("--db", default=None,
                     help="La base; por omisión <datos>/grn.db.")
+    mu.add_argument("--prefijo-id", dest="prefijo_id", default="cur",
+                    help="El prefijo de los id_item (la página portátil del "
+                         "experto exige m).")
+    mu.add_argument("--primer-numero", dest="primer_numero", type=int,
+                    default=1, help="El número del primer id_item.")
     mu.add_argument("--fuera-de", dest="fuera_de", default=None,
                     help="Un red.tsv por par de locus: solo se sortean las "
                          "relaciones sin ningún par en esa red.")

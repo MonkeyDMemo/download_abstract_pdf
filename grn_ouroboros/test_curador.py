@@ -623,6 +623,16 @@ class PruebasMuestra(unittest.TestCase):
         self.assertEqual(curador.pares_de(lecturas["uno"][1]),
                          {("PA0001", "PA0004"), ("PA0001", "PA0005")})
 
+    def test_los_ids_con_otro_prefijo_y_otro_inicio(self):
+        oraciones = curador.articulo(UNIDADES)
+        relaciones = [dict(_fila("11", "x0", "regA", "opeA"), lectores=["a"])]
+        items, _c, llave = curador.items_del_jurado(
+            relaciones, lambda pmid: oraciones,
+            lambda pmid, fuente, num: {"anterior": "", "siguiente": ""},
+            prefijo="m", inicio=3001)
+        self.assertEqual((items[0]["id_item"], llave[0]["id_item"]),
+                         ("m-3001", "m-3001"))
+
     def test_lee_los_pares_de_una_red(self):
         import tempfile
         ruta = os.path.join(tempfile.mkdtemp(), "red.tsv")

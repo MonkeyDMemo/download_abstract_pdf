@@ -858,7 +858,8 @@ def muestra(lecturas, n, semilla, excluir=None):
     return [distintas[k] for k in llaves]
 
 
-def items_del_jurado(relaciones, articulo_de, vecinas_de, prefijo="cur"):
+def items_del_jurado(relaciones, articulo_de, vecinas_de, prefijo="cur",
+                     inicio=1):
     """(ítems de la hoja, filas del contexto, filas de la llave) para que el
     jurado relea las relaciones de una muestra.
 
@@ -872,7 +873,7 @@ def items_del_jurado(relaciones, articulo_de, vecinas_de, prefijo="cur"):
     vecinas`): llegan inyectadas para que esto no abra la base.
     """
     items, contexto, llave = [], [], []
-    for i, r in enumerate(relaciones, 1):
+    for i, r in enumerate(relaciones, inicio):
         por_id = dict((o.id, o) for o in articulo_de(r["pmid"]))
         citadas = [por_id[c] for c in r["oraciones"].split("|")]
         orden = dict((o.id, k) for k, o in enumerate(por_id.values()))

@@ -32,6 +32,7 @@ agente agrega.
         --relaciones salidas/ouroboros/curador/c29_gptoss120b/relaciones.tsv --lector gptoss120b \
         --relaciones salidas/ouroboros/curador/c29_qwen235b/relaciones.tsv --lector qwen235b \
         --corrida-bronce 29 --n 100 --semilla 20261130 \
+        --prefijo-id m --primer-numero 3001 \
         --fuera-de salidas/derivadas/c29_locus/red.tsv \
         --hoja salidas/ouroboros/curador/tanda3/hoja.csv \
         --contexto salidas/ouroboros/curador/tanda3/contexto.csv \
@@ -106,3 +107,31 @@ US$0.5. Sus respuestas no se miran ítem por ítem; solo entran a
   población (con las que la red ya tenía), y 13 de 15 de las de cita
   completada.
 - Nada de la tanda 3 se ha visto: no existe todavía.
+
+## Fe de erratas (27-nov-2026, antes de entregar la hoja)
+
+El primer sorteo salió con los `id_item` `cur-0001`…, y la página portátil
+exige la forma `m-NNNN`. Se agregaron `--prefijo-id` y `--primer-numero` a
+`muestra-curador` y el comando de arriba lleva `--prefijo-id m
+--primer-numero 3001` (de `m-3001` a `m-3100`, para no repetir los id de las
+tandas 1 y 2). Es la misma muestra: misma población, misma semilla; solo
+cambian los id. Nadie leyó la hoja del primer sorteo.
+
+## Enmienda 1 (27-nov-2026): las huellas, antes de entregar la hoja
+
+Sorteo hecho con el comando de arriba: de 9,845 relaciones válidas, 6,820
+tienen un par en la red de la corrida 29 y no entraron; la muestra tiene 100
+ítems de 86 artículos (45 con más de una oración citada, 11 dados por los
+dos lectores, 15 con una cita completada por el programa). Estos conteos son
+de la llave; ninguna oración se leyó.
+
+| Archivo | sha256 |
+|---|---|
+| `salidas/ouroboros/curador/tanda3/hoja.csv` | `d39600cb04cc108287e77c5ec7e457dd314b4e24b6a96be68c478f383e2edd81` |
+| `salidas/ouroboros/curador/tanda3/llave.csv` | `1fc324d4d818828ec89b319efafe4f952c15248d3449e9b6e403a89b523dc9a2` |
+| `salidas/ouroboros/curador/tanda3/contexto.csv` | `12ee6ff7e7c1cc1f6517f113b4e7d47275ebe9c2c0da72b1b0846abc25690f3a` |
+| `Revision_tanda3.html` (la página para el experto) | `79ae42c1e04a7c844bb6105c2408de6719beffe0999a977aa138e1fa4fad0927` |
+
+La página dice en su encabezado la huella de la hoja (`d39600cb04cc1082`).
+`precision_curador` se corre con esta llave; una anotación de otra hoja se
+rechaza.
