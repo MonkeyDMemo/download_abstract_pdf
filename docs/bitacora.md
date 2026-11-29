@@ -8,6 +8,27 @@ Para el detalle técnico de cada punto está
 
 ---
 
+## 27 de noviembre de 2026 (noche) — el agente curador sobre la corrida 29
+
+Segunda prueba, con protocolo escrito antes de leer (`docs/agente-curador.md`,
+commit `6fcffb2`): los dos lectores sobre la corrida 29, con la cita
+completada y los alias. Solo se leyeron 154 bloques nuevos por lector.
+
+| Contra las 1 560 filas | Dirigidas | Signo de acuerdo |
+|---|---|---|
+| Red de la corrida 29 | 793 (50.8 %) | 369 de 431 |
+| Red + los dos lectores | **867 (55.6 %)** | **497 de 571** |
+| Los dos lectores solos | 643 (41.2 %) | 528 de 555 |
+
+- **Aporta:** +74 filas dirigidas (umbral 47) y +128 con signo de acuerdo
+  (umbral 60). El signo nuevo acierta en 128 de 140 (91 %); el jurado
+  confirma 185 de 200 de una muestra al azar.
+- Progresión de la cifra en noviembre: 41.2 (corrida 4) → 47.2 (27) → 50.8
+  (29, red sola) → 55.6 % (29 con el agente).
+- Gasto US$1.20; la nube va en unos US$44.0 de US$45.
+
+---
+
 ## 27 de noviembre de 2026 (noche) — la corrida 29: más PDF y la capa de alias
 
 Desviación 3 de `docs/protocolo-mejoras-nov.md`, escrita antes de correr.

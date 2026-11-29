@@ -531,6 +531,58 @@ Lectura: topes de US$0.45 (gpt-oss-120b) y US$0.65 (Qwen3-235B). Jurado de
 la muestra: US$0.20, 0.10 y 0.20. En total, a lo más US$1.6; la nube va en
 unos US$42.8 de US$45.
 
+### Resultado de la segunda prueba (27-nov-2026)
+
+Lectura: 154 bloques nuevos por lector; lo demás salió de la caché. Ninguna
+llamada se cortó.
+
+| | gpt-oss-120b | Qwen3-235B |
+|---|---|---|
+| Válidas | 3 943 | 5 902 |
+| Con una cita completada por el programa | 371 | 615 |
+| Nombre que no lleva a un locus | 5 662 | 9 900 |
+| Pares de locus | 1 929 | 2 769 |
+
+Entre los dos, 3 478 pares de locus (1 779 los dan los dos).
+
+Contraste en el servidor (`40cc21f`), 1 560 filas de la cifra principal:
+
+| Red | Pares de locus | Dirigidas | Al revés | Signo de acuerdo | Signo contrario |
+|---|---|---|---|---|---|
+| `c29_locus` (control) | 13 160 | 793 (50.8 %) | 33 | 369 de 431 | 62 |
+| **`c29_union`** | 14 327 | **867 (55.6 %)** | 14 | **497 de 571** | 74 |
+| `c29_curador` | 3 478 | 643 (41.2 %) | 14 | 528 de 555 | 27 |
+| `c29_union_acuerdo` | 13 648 | 837 (53.7 %) | 14 | 451 de 523 | 72 |
+| `c29_union_gptoss` | 13 817 | 840 (53.8 %) | 15 | 461 de 534 | 73 |
+| `c29_union_qwen` | 14 158 | 864 (55.4 %) | 13 | 478 de 550 | 72 |
+
+El control reproduce la red original (793; 369 de 431).
+
+| Condición | Umbral | Medido | |
+|---|---|---|---|
+| Filas dirigidas ganadas | al menos 47 | 74 | Pasa |
+| Filas con signo de acuerdo ganadas | al menos 60 | 128 | Pasa |
+| Guarda 1: acuerdo del signo nuevo | más de 73.4 % | 128 de 140 (91.4 %) | Pasa |
+| Guarda 2: el jurado confirma | al menos 24.6 % | 185 de 200 (92.5 %) | Pasa |
+
+**Resultado: aporta, y esta vez por las dos condiciones con holgura.**
+
+- Contra la primera prueba: la unión pasa de 786 a 867 filas, y la ganancia
+  sobre la red, de 49 a 74. Cambiaron tres cosas a la vez (el texto de la
+  corrida 29, la cita completada y los alias), así que la diferencia no se
+  reparte entre ellas.
+- Los lectores solos recuperan 643 filas con 3 478 pares, y aciertan el
+  signo en 528 de 555 (95 %).
+- Jurado de la muestra: confirma las 31 que dieron los dos lectores, 59 de
+  61 de gpt-oss y 95 de 108 de Qwen; de las 15 con una cita completada por
+  el programa, 13. Sus jueces son de las mismas familias que los lectores.
+- **Desviación:** dos jueces de la muestra se detuvieron en su tope y se
+  retomaron de la caché con US$0.03 más cada uno; gpt-oss-20b quedó en
+  US$0.105, medio centavo sobre su tope. El jurado entero costó US$0.476,
+  dentro de los US$0.5.
+- Gasto: lectura US$0.72 (0.2911 y 0.4322), jurado US$0.48; US$1.20 de los
+  US$1.6 previstos. La nube va en unos US$44.0 de US$45.
+
 ## Lo que la v0 no hace
 
 - **No aprende de la base curada.** Es de cero ejemplos. Aprender de ella
