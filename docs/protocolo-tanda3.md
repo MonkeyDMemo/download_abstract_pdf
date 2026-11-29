@@ -159,3 +159,33 @@ Al medir:
       --llave salidas/ouroboros/curador/tanda3/llave.csv \
       --jurado salidas/ouroboros/curador/tanda3/jurado/votos/anotaciones.csv \
       --json salidas/ouroboros/curador/tanda3/precision.json
+
+## Enmienda 3 (28-nov-2026): el jurado de subagentes sobre la hoja
+
+Antes de que el experto anote, el jurado de subagentes v3
+(`docs/jurado-subagentes.md`, congelado con la tanda 1) lee la hoja de la
+enmienda 1, con contexto y con evidencia del corpus, tope US$0.80:
+
+    .venv-ouroboros/Scripts/python.exe -m grn_ouroboros.cli jurado-subagentes --version 2 \
+      --hoja salidas/ouroboros/curador/tanda3/hoja.csv \
+      --salida salidas/ouroboros/curador/tanda3/subagentes \
+      --contexto salidas/ouroboros/curador/tanda3/contexto.csv \
+      --evidencia salidas/flujo/corrida29_run22/red_evidencias.tsv \
+      --llave-pmid salidas/ouroboros/curador/tanda3/llave.csv \
+      --alias-adicionales --perfil-aws default --paralelo 6 --tope-usd 0.8
+    .venv-ouroboros/Scripts/python.exe -m grn_ouroboros.separar_subagentes \
+      salidas/ouroboros/curador/tanda3/hoja.csv salidas/ouroboros/curador/tanda3/subagentes \
+      salidas/ouroboros/curador/tanda3/contexto.csv
+    python -m grn_verificacion.cli jurado --umbral 1 \
+      --modelo .../subagentes/jueces/lector/anotaciones.csv \
+      --modelo .../subagentes/jueces/lector_b/anotaciones.csv \
+      --modelo .../subagentes/jueces/coordinador/anotaciones.csv \
+      --salida salidas/ouroboros/curador/tanda3/subagentes/votos
+
+Al medir, `precision_curador --jurado .../subagentes/votos/anotaciones.csv`
+da su precisión y retención sobre lo que propone el agente, junto a las del
+jurado v1 (enmienda 2). Regla de `docs/jurado-subagentes.md`: reemplaza al
+v1 como juez exploratorio si su precisión es al menos la del v1 y retiene al
+menos 80 % de las correctas; si empatan, se queda el v1. Como en la enmienda
+2, sus respuestas no se miran ítem por ítem antes de medir; solo el gasto y
+cuántos ítems juzgó. El respaldo en el corpus se reporta en conteos.

@@ -169,3 +169,30 @@ lector de otra familia, gpt-oss-20b (el que más retiene en el jurado v1,
 relación; el coordinador (`coordinador_v2.md`) lee a los dos y se le dice
 que los jueces tienden a decir `no` de más. Nombres, el primer lector y
 dirección salen de la caché de la v1. Tope US$0.60.
+
+### Fase 2, versión 2 y el voto (28-nov)
+
+La v2 costó US$0.34 (nombres, el primer lector y casi toda dirección salieron
+de la caché) y **no ayudó**: 74/76 = 97.4 %, retiene 70.5 %. El cuello es el
+coordinador: con los dos lectores diciendo `si`, dijo `no` o `dudoso` 12
+veces (conteo de las respuestas de los modelos, no del experto).
+
+Sin gastar más, se votaron los tres jueces del sistema (el lector, el segundo
+lector y el coordinador) con la regla del jurado v1
+(`grn_ouroboros/separar_subagentes.py` y `jurado-barrido`):
+
+| | Precisión | Retiene | Reorientado: precisión / retiene |
+|---|---|---|---|
+| Lector (Qwen3-235B + nombres) | 97.4 % | 72.4 % | |
+| Segundo lector (gpt-oss-20b + nombres) | 97.6 % | 77.1 % | |
+| Coordinador (gpt-oss-120b) | 97.4 % | 70.5 % | |
+| **Voto, al menos 1 de 3** | 87/91 = **95.6 %** [89.2, 98.3] | 87/105 = **82.9 %** | 113/118 = 95.8 % / 78.5 % |
+| Voto, al menos 2 de 3 | 79/80 = 98.8 % | 75.2 % | 93/94 = 98.9 % / 64.6 % |
+| Jurado v1, al menos 1 de 3 | 88/94 = 93.6 % | 83.8 % | 113/120 = 94.2 % / 78.5 % |
+
+**Se congela la v3:** el sistema v2 (commit de esta sección) y el voto de sus
+tres jueces con al menos 1 de 3. En la tanda 1 pasa la regla (precisión de al
+menos la del v1, retiene al menos 80 %), pero la diferencia con el jurado v1
+(2 puntos de precisión, 1 de retención) está dentro del ruido y se eligió con
+estos mismos datos: la tanda 3 decide. Gasto de la fase 2: US$0.84 de
+US$4.00.
