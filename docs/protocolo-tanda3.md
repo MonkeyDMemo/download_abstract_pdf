@@ -135,3 +135,13 @@ de la llave; ninguna oración se leyó.
 La página dice en su encabezado la huella de la hoja (`d39600cb04cc1082`).
 `precision_curador` se corre con esta llave; una anotación de otra hoja se
 rechaza.
+
+## Enmienda 2 (27-nov-2026): el jurado sobre la hoja, antes de que anote el experto
+
+El usuario aprobó correr el jurado v1 sobre la hoja de la enmienda 1: los
+tres jueces (gpt-oss-120b y gpt-oss-20b con `razonador`, Qwen3-235B con
+`principal`), prompt `anotador_v1.md`, con el contexto de la hoja, en
+us-west-2; umbral 1 de 3. Topes: US$0.15, 0.08 y 0.15 (a lo más US$0.38).
+Sus anotaciones van a `salidas/ouroboros/curador/tanda3/jurado/` y solo se
+leen con `precision_curador --jurado`, después de que el experto termine.
+Antes de eso solo se reporta el gasto y cuántos ítems juzgó cada juez.
