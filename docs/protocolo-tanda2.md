@@ -406,3 +406,31 @@ Es anterior a calcular cualquier cifra por origen sobre la tanda 2.
   jurado no se desglosa: sus respuestas sobre la tanda 2 siguen sin abrirse.
 - **Ceguera.** Como siempre: las sesiones solo ven los conteos que imprime la
   herramienta.
+
+## Enmienda 8 (30-nov-2026): el jurado de subagentes en el corte de 100
+
+Es anterior a correr el jurado de subagentes sobre la tanda 2. El usuario lo
+pidió el 29-nov: medir a ciegas, con las 100 que el experto ya anotó, cuánto
+acierta el sistema de agentes antes de aplicarlo a toda la red.
+
+- **El sistema:** el jurado de subagentes v3 (`docs/jurado-subagentes.md`),
+  diseñado y congelado solo con la tanda 1 (commit `44fc032`): el programa
+  `jurado-subagentes --version 2` y el voto de sus tres jueces (lector
+  Qwen3-235B, segundo lector gpt-oss-20b, coordinador gpt-oss-120b) con al
+  menos 1 de 3 (`separar-subagentes` y `grn_verificacion.cli jurado`
+  `--umbral 1`). Con el contexto de la tanda 2 (`contexto_t2.csv`) y la capa
+  de nombres; con la evidencia del corpus de la corrida 29, que no cambia el
+  veredicto. Nada se ajusta después.
+- **Los ítems:** las filas 1 a 100 de la hoja (las del corte, enmienda 4).
+  Tope US$0.60.
+- **La medición, una sola vez:** `jurado-barrido` con la anotación del corte
+  (`anotacion_experto_tanda2_corte100.csv`, que no se abre) y la llave de la
+  tanda 2; se reportan solo conteos.
+- **Contra qué, fijado antes:** el jurado v1 en este mismo corte, con la
+  dirección del bronce, 35/48 = 72.9 % de precisión y 35/39 = 89.7 % de
+  retención (reorientado: 73.3 % y 77.2 %); la red sin filtro, 39.0 %.
+- **Regla:** el jurado de subagentes reemplaza al v1 como juez para juzgar
+  las aristas nuevas (corrida 29 y el corpus amplio, desviación 4 de
+  `protocolo-mejoras-nov.md`) si su precisión con la dirección del bronce es
+  al menos 72.9 % y retiene al menos el 80 %. Si no, se queda el v1. La
+  tanda 3 lo vuelve a medir con otra población.
