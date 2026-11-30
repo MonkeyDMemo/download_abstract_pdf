@@ -191,3 +191,23 @@ Antes de bajar nada. El usuario lo aprobó el 29-nov.
   de lanzarlo se le dice al usuario cuántas oraciones son y cuánto cuesta.
 - **Qué no se hace:** no se ajusta ninguna regla del bronce después de ver
   el contraste, ni se elige un subconjunto del corpus amplio con la base.
+
+**El jurado de la corrida 29, completado (30-nov, antes de lanzarlo).** Con
+la enmienda 8 de `protocolo-tanda2.md` (el jurado de subagentes v3 pasó su
+regla en el corte de 100), el usuario aprobó el 30-nov:
+
+- **Las 1 765 oraciones de las aristas nuevas** de la corrida 29
+  (`juez/hoja_nuevas.csv`, 1 415 distintas) con el jurado de subagentes v3,
+  con contexto y evidencia del corpus; tope US$5.5. Su voto reemplaza al del
+  jurado v1 en esas oraciones; el del v1 se conserva aparte.
+- **Las 4 628 oraciones de la hoja vigente que no tenían veredicto**
+  (`juez/hoja_sin_juzgar.csv`, 3 758 distintas: las de aristas que ya
+  estaban y ahora sostiene otra oración, y la segunda oración por arista)
+  con el jurado v1; topes US$3.6, 2.2 y 3.6 (gpt-oss-120b, gpt-oss-20b,
+  Qwen3-235B).
+- **Después:** las anotaciones de la hoja vigente se rehacen con lo
+  heredado, lo nuevo y lo del jurado de subagentes; se vuelven a calcular los
+  niveles (`flujo.py --pasos juez`) y se reporta cuántas aristas hay en cada
+  nivel antes y después. El contraste con la base no se vuelve a medir por
+  esto: los niveles no cambian qué aristas tiene la red.
+- Tope de todo: US$15. La nube queda en unos US$60 de US$67.
