@@ -434,3 +434,21 @@ acierta el sistema de agentes antes de aplicarlo a toda la red.
   `protocolo-mejoras-nov.md`) si su precisión con la dirección del bronce es
   al menos 72.9 % y retiene al menos el 80 %. Si no, se queda el v1. La
   tanda 3 lo vuelve a medir con otra población.
+
+**Medido el 30-nov, una vez.** 100 ítems, ninguna abstención, US$0.34 (la
+primera corrida se cortó por un `ReadTimeoutError` de Bedrock en el ítem 66
+y se retomó desde la caché con tope de US$0.37 para lo que faltaba; lo
+pagado no se repitió).
+
+| | Precisión (dirección del bronce) | Retiene | Reorientado: precisión / retiene |
+|---|---|---|---|
+| **Subagentes v3, 1 de 3** | 33/44 = **75.0 %** [60.6, 85.4] | 33/39 = **84.6 %** | 41/55 = 74.6 % / 71.9 % |
+| Coordinador solo | 27/35 = 77.1 % | 69.2 % | 31/40 = 77.5 % / 54.4 % |
+| Jurado v1, 1 de 3 (referencia) | 35/48 = 72.9 % | 89.7 % | 44/60 = 73.3 % / 77.2 % |
+| Red sin filtro | 39/100 = 39.0 % | — | — |
+
+**Pasa la regla** (al menos 72.9 % y retiene al menos 80 %). La diferencia
+con el v1 es de 2 puntos de precisión a cambio de 5 de retención, dentro del
+ruido: los dos jurados son equivalentes en este corte. El acuerdo en
+`relacion` con el experto es κ 0.46 (el v1, 0.46 en la tanda 1). Archivo:
+`medicion_corte100/subagentes_v3.json`.
