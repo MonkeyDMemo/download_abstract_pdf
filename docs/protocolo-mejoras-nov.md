@@ -314,3 +314,44 @@ Corpus congelado `base-citados-20261130` (huella `2210e62062875e10`), solo
 para reportar aparte: 303 artículos, 115 con XML, 160 con PDF y **105 sin
 texto completo**. Los 105 se pueden pedir a la biblioteca de la UNAM
 (`cli.py export --pendientes`).
+
+## Desviación 6 (1-dic-2026): el corpus se congela y salen dos corridas
+
+Antes de convertir, congelar o correr nada. El usuario aprobó el 1-dic
+congelar con lo que hay, para medir antes del 2-dic.
+
+- **Con qué se congela.** La descarga de PDF de la búsqueda amplia se
+  detuvo sola a las 00:50 del 1-dic (la laptop se suspendió) en 4 452 de
+  11 241 pendientes. No se reanuda hasta que las dos corridas del bronce
+  terminen, para que las dos lean el mismo texto. La carpeta de PDF bajados
+  a mano está vacía: no entra ninguno.
+- **Corpus A, `amplio-20261127`** (el de la desviación 4): los artículos de
+  `v0-agosto` más los de la consulta `pa_tema_amplio`, 14 637 en total
+  (2 240 de los 2 361 de agosto ya están en la búsqueda amplia; se suman los
+  otros 121 para que la comparación con la corrida 29 no pierda artículos).
+  Con XML 5 639, solo con PDF 1 153, solo con resumen 7 845. La lista de la
+  base no interviene en quién entra.
+- **Corpus B, `amplio-base-20261201`:** el A más los 15 artículos de
+  `pa_base_citados` que no están en él (14 652). Es el de la cifra «con los
+  artículos que cita la base» de la desviación 5.
+- **Lo que la lista le adelantó al A.** La pasada de la desviación 5 bajó 57
+  PDF de artículos que también son del A. 53 tienen XML, y el bronce no lee
+  el PDF de un artículo con XML; 3 los bajó también la pasada amplia; **1**
+  solo existe porque la lista lo pidió (la pasada amplia lo intentó y
+  falló). El texto de ese PDF se aparta de la carpeta mientras corre el
+  bronce del A y se regresa para el B. Conteos hechos con las funciones de
+  `grn_etl.db` y el registro de la descarga; no se imprimió ningún PMID.
+- **Las dos corridas,** con el método de la corrida 29
+  (`baseline-deterministico+pdf+alias`, sin `--rehacer`: son corpus nuevos y
+  no tocan ninguna corrida publicada): primero el bronce del A y el del B,
+  después `flujo.py` del A reutilizando las predicciones de la corrida 29, y
+  el del B reutilizando las del A. Todo en la laptop, sin nube.
+- **Qué se mide, una vez, en el servidor:** lo de la desviación 4 para el A
+  (el dirigido sobre las 1 560 filas al lado de las 793 de la corrida 29, el
+  techo, las aristas y cuántas salen solo de artículos fuera de
+  `v0-agosto`), y **aparte** lo mismo para el B. La cifra principal es la
+  del A. Nada se ajusta después de ver el contraste.
+- **El jurado:** quedan unos US$5 de la nube; no alcanza para todas las
+  aristas nuevas. Qué se juzga se decide con los conteos de la corrida,
+  sin mirar el contraste, y se le dice antes al usuario cuánto cuesta. Las
+  aristas que ya estaban en la corrida 29 conservan su veredicto.
