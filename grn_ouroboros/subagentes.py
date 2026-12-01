@@ -489,6 +489,20 @@ def separar(ruta_hoja, carpeta, ruta_contexto=None):
         for linea in f:
             r = json.loads(linea)
             por_id[r["id_item"]] = r["valor"]
+    # Un ítem repetido (la misma oración, entidades y contexto) se pidió una
+    # vez: su veredicto quedó con el id del primero.
+    def contenido(it):
+        return json.dumps([it["oracion"], it["entidad_1"], it["entidad_2"],
+                           it.get("contexto")], sort_keys=True,
+                          ensure_ascii=False)
+
+    por_contenido = {}
+    for it in items:
+        if it["id_item"] in por_id:
+            por_contenido.setdefault(contenido(it), por_id[it["id_item"]])
+    for it in items:
+        if it["id_item"] not in por_id and contenido(it) in por_contenido:
+            por_id[it["id_item"]] = por_contenido[contenido(it)]
     faltan = sum(1 for it in items if it["id_item"] not in por_id)
     if faltan:
         raise ValueError("%d ítems de la hoja no tienen veredicto en esa "

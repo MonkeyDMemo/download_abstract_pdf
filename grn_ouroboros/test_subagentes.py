@@ -165,6 +165,28 @@ class PruebasJurado(unittest.TestCase):
         self.assertEqual(c["juzgadas"]["alguna_coincide"], 1)
 
 
+class PruebasSeparar(unittest.TestCase):
+
+    def test_un_item_repetido_toma_el_veredicto_del_primero(self):
+        from grn_ouroboros import rubrica
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp, True)
+        hoja = os.path.join(tmp, "hoja.csv")
+        with io.open(hoja, "w", encoding="utf-8-sig", newline="") as f:
+            f.write(",".join(rubrica.COLUMNAS_HOJA) + "\n")
+            for i in ("m-0001", "m-0002"):
+                f.write(i + ",lasR activates rhlA.,lasR,rhlA,,,,,,,\n")
+        tray = [{"subagente": j, "respuesta": FINAL}
+                for j in ("lector", "lector_b", "coordinador")]
+        with io.open(os.path.join(tmp, anotar.VEREDICTOS), "w",
+                     encoding="utf-8") as f:
+            f.write(json.dumps({"id_item": "m-0001", "llave": "x",
+                                "valor": {"trayectoria": tray}}) + "\n")
+        validas = S.separar(hoja, tmp)
+        self.assertEqual(dict(validas),
+                         {"lector": 2, "lector_b": 2, "coordinador": 2})
+
+
 class PruebasGasto(unittest.TestCase):
 
     def test_entre_hilos(self):

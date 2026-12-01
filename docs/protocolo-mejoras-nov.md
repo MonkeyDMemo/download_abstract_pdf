@@ -211,3 +211,41 @@ regla en el corte de 100), el usuario aprobó el 30-nov:
   nivel antes y después. El contraste con la base no se vuelve a medir por
   esto: los niveles no cambian qué aristas tiene la red.
 - Tope de todo: US$15. La nube queda en unos US$60 de US$67.
+
+**Hecho (30-nov).** La corrida se cortó la noche del 29 (la laptop se
+suspendió) y se retomó desde la caché el 30; nada se pagó dos veces.
+
+| | Oraciones | Gasto |
+|---|---|---|
+| Jurado v1 sobre las sin juzgar: gpt-oss-120b / gpt-oss-20b / Qwen3-235B | 4 628 (19, 97 y 36 abstenciones) | US$4.01 / 2.39 / 4.28 |
+| Jurado de subagentes v3 sobre las nuevas | 1 765 (7 abstenciones) | US$4.40 |
+| **Total** | | **US$15.08** |
+
+**Desviación del gasto:** el tope de cada proceso vale por corrida, y al
+retomar se volvió a contar desde cero. gpt-oss-120b gastó US$4.01 contra un
+tope escrito de US$3.6, y el total pasó el de US$15 por 8 centavos. Se anota
+aquí; la nube queda en unos US$61 de US$67.
+
+**Arreglo antes de votar:** `subagentes.separar` fallaba con los ítems
+repetidos de la hoja (la misma oración en dos aristas: 1 765 ítems, 1 415
+distintos), porque el veredicto queda con el id del primero. Ahora un ítem
+repetido toma el veredicto del primero (prueba
+`PruebasSeparar`). No cambia ningún veredicto.
+
+Votos: subagentes sobre las nuevas, si 436, no 1 267, dudoso 61 (el v1 sobre
+las mismas había dado si 480, no 1 240, dudoso 44); v1 sobre las sin juzgar,
+si 1 702, no 2 713, dudoso 213. La hoja vigente queda con veredicto en las
+19 156 oraciones (1 769 de subagentes, 4 628 del v1 nuevo, 12 759 como
+estaban; la anterior, en `juez/ouroboros/anotaciones_v1.csv`).
+
+| Nivel de las 13 065 aristas | Antes | Después |
+|---|---|---|
+| alta | 2 185 | **2 516** |
+| media | 1 033 | 972 |
+| al revés | 841 | 908 |
+| sin respaldo | 9 006 | 8 669 |
+| sin ningún juicio | 205 | **0** |
+
+`red_juez.tsv` anterior: `red_juez_v1_20261127.tsv`. Las derivadas
+`c29_alta` (2 516 aristas) y `c29_alta_media` (3 488) se regeneraron; su
+contraste con la base no se vuelve a medir sin una enmienda.
