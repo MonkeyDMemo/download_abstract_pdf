@@ -1814,3 +1814,14 @@ El asesor autorizó sacar del servidor la lista de artículos (PMID) que cita
 la base curada; hasta ahora de la base solo salían conteos (`CLAUDE.md`).
 Sale **solo la lista de PMID**, nada más de la base. Uso y forma de
 reportarlo: desviación 5 de `docs/protocolo-mejoras-nov.md`.
+
+## DeepSeek-V3.2 en la lista blanca del juez: pendiente de confirmar (30-nov-2026)
+
+Para la prueba única del «juez fuerte» (enmiendas 4 y 5 de
+`docs/protocolo-tanda3.md`) se agregó `deepseek.v3.2` a
+`agente.validar_modelo_bedrock` y su precio a `gasto.PRECIOS` (commit
+`49b2a37`). El usuario había aprobado probar un modelo más fuerte que no
+fuera Claude, sin nombrarlo; `CLAUDE.md` solo nombra Qwen y gpt-oss. El
+resultado fue negativo (solo: 94.7 % de precisión, retiene 67.6 %, κ 0.31
+en la tanda 1). Falta que el usuario decida: cerrar otra vez la lista
+blanca (recomendado: la prueba terminó) o dejarlo y actualizar `CLAUDE.md`.

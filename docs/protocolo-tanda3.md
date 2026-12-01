@@ -270,3 +270,67 @@ ninguna abstención, US$0.25. Votos ya calculados, sin mirarlos:
 (respaldo en el servidor). Al medir, una corrida de `precision_curador` con
 `--jurado` por cada filtro: `jurado/votos` (v1), `subagentes/votos`,
 `votos_4de6` y `votos_4de7`.
+
+## Enmienda 6 (30-nov-2026): qué se afirma con los filtros, antes de recibir la anotación
+
+Escrita el 30-nov por la noche, después de una revisión externa de las
+enmiendas 4 y 5. El experto no ha entregado nada: en `tanda3/` no hay
+anotación. Corrige y acota lo que esas enmiendas dejaron abierto.
+
+**1. Una medida principal.** De los cuatro filtros que leyeron la hoja, la
+principal es **«al menos 4 de 6»**. El jurado v1 (1 de 3), el de subagentes
+(1 de 3) y «4 de 7» son secundarios y descriptivos: no se elige el mejor de
+los cuatro después de ver. Si un secundario sale arriba del principal, se
+reporta así y no se le cambia el papel.
+
+**2. Los seis votos no son seis jueces independientes.** Los dos jurados
+usan los mismos tres modelos y el mismo prompt v1. En la tanda 1, solo con
+las respuestas de los modelos (sin el experto): el mismo modelo en los dos
+jurados coincide en 87 a 90 % de los ítems, y dos modelos distintos, en 84 %
+en promedio. Los ítems que acepta «4 de 6» (91 de 200) contienen los 73 que
+acepta el v1 con 3 de 3, y 90 de ellos están entre los 105 que acepta con 2
+de 3: **«4 de 6» es un punto intermedio entre «2 de 3» y «3 de 3» del
+jurado v1.** En la tanda 2 esas dos reglas dieron 33/43 = 76.7 % [62.3, 86.8]
+y 28/34 = 82.4 % [66.5, 91.7]. Ese es el rango esperable, no el 100 % de la
+tanda 1.
+
+**3. El margen y lo que se afirma.** El «±10» del protocolo vale para los
+100 ítems (la precisión del agente solo). La precisión de un filtro se mide
+sobre los ítems que acepta, que serán menos; con 40 aceptados y 85 %
+observado, el intervalo de Wilson es [70.9, 92.9]. Sobre la principal se dirá:
+
+| Intervalo de Wilson al 95 % | Se afirma |
+|---|---|
+| El límite inferior pasa de 80 % | «supera 80 %» |
+| Contiene a 80 % | «compatible con 80 %; no se puede afirmar que lo supere» |
+| El límite superior no llega a 80 % | «no llega a 80 %» |
+
+**4. La tasa base de la tanda 3 no se conoce.** Nadie ha medido cuánto
+acierta el agente sin filtro; la tabla de lectura del protocolo usa cifras
+de la tanda 2, que es otra población (oraciones del bronce). Hay indicios
+de que aquí es más alta: el jurado confirmó 185 de 200 en la muestra del
+curador. Por eso la cifra del filtro se reporta **siempre junto a la del
+agente sin filtro**, y además: la precisión entre lo que el filtro rechaza
+(sale de los mismos conteos de `precision_curador`) y la retención. Si el
+agente solo ya pasa de 80 %, pasar de 80 % con el filtro no dice nada del
+filtro: su aporte es la diferencia entre aceptados y rechazados.
+
+**5. La retención mínima bajó de 80 % a 70 %.** Las reglas anteriores
+(enmienda 6 de la tanda 2, el jurado de subagentes) exigían retener 80 %.
+El criterio de las enmiendas 4 y 5 usa 70 %: es un cambio, y adoptarlo le
+toca al asesor. Mientras tanto **«4 de 6» no es un filtro de la red:** es
+una marca más estricta que se mide en esta tanda. Tampoco se puede aplicar
+hoy a la red: seis votos solo existen para las 1 765 oraciones nuevas de la
+corrida 29; el resto tiene los tres del v1, y su nivel «alta» ya es «3 de
+3».
+
+**6. El alcance.** Lo que salga vale para las relaciones que el agente
+curador agrega. La red de confianza alta de la corrida 29 no tiene muestra
+propia anotada por el experto.
+
+**7. DeepSeek-V3.2.** `CLAUDE.md` nombra como jueces a Qwen y gpt-oss. El
+usuario aprobó probar «un juez más fuerte, nunca Claude» sin nombrar el
+modelo; la elección de DeepSeek-V3.2 y su entrada a la lista blanca fueron
+de Hermes y quedan pendientes de su confirmación (`docs/decisiones.md`).
+Todas las llamadas a Bedrock salieron de la laptop; en el servidor no hay
+llaves de AWS.
