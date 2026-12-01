@@ -431,3 +431,40 @@ contraste, pero no usa la base ni ninguna anotación del experto.
 - **Qué se reporta:** cuántas aristas hay en cada nivel, y las nuevas
   aparte. El contraste con la base no se vuelve a medir: los niveles no
   cambian qué aristas tiene la red.
+
+**Hecho (1-dic): el jurado de las nuevas.** Gasto **US$4.57** de los US$4.60
+(etapa 1: US$3.70 en 1 600 llamadas por juez; etapa 2: US$0.87). La nube
+queda en unos **US$66.4 de US$67**.
+
+- **Etapa 1:** las 1 730 primeras, completas (abstenciones: 3, 27 y 6).
+- **Etapa 2:** de las 505 restantes, 66 compartían oración con la etapa 1 y
+  no se volvieron a pedir; de las otras 439 se enviaron 397 (lo que cabía en
+  lo que sobró) y gpt-oss-120b y gpt-oss-20b se detuvieron en su tope: 384
+  quedaron con los tres jueces. Sus anotaciones se armaron desde la caché
+  (`jurado_nuevas_signo_2c`, US$0).
+- **Sin juicio quedan 54 aristas con signo** (42 que no cabían, 13 que no
+  alcanzaron los tres jueces, menos lo que comparten con otras) y 2 680
+  `regulates`.
+- **Voto 1 de 3** sobre 2 114 oraciones: si 499, no 1 585, dudoso 29,
+  abstención 1.
+
+| Nivel | Corrida 29 | Corrida 31 | De ellas, aristas nuevas |
+|---|---|---|---|
+| alta | 2 516 | **2 754** | 241 |
+| media | 972 | 1 080 | 110 |
+| al revés | 908 | 1 064 | 156 |
+| sin respaldo (rechazada o dudosa) | 8 669 | 10 341 | 1 676 |
+| sin juicio | 0 | 2 743 | 2 734 |
+| **Total** | 13 065 | 17 982 | 4 917 |
+
+- **De las 2 181 nuevas con signo que se juzgaron, el jurado confirma 351
+  (16.1 %):** 241 en alta y 110 en media; 156 al revés. Con dos artículos o
+  más no sale mejor (56 de 371). En la corrida 29 completa, alta y media son
+  el 26.7 %: lo nuevo del corpus amplio trae menos relaciones confirmadas por
+  oración que lo de agosto.
+- **Las aristas que ya estaban:** 13 040 de 13 065 quedan con el mismo
+  nivel. 25 cambian: 14 pierden el suyo porque 36 de las 19 156 oraciones
+  juzgadas ya no están entre las evidencias de su arista en la corrida 31
+  (probablemente por el tope de 200 oraciones por par; no se comprobó), y 11
+  lo ganan porque una oración recién juzgada también las sostiene. No se
+  corrigió a mano: `red_juez.tsv` es lo que escribe el paso `juez`.
