@@ -400,3 +400,34 @@ con las de la laptop por sha256. Cifra principal, sin BioBERT, sobre las
   `python3` del sistema (3.8.10) hay 1 error en
   `pruebas.test_openalex.PruebasLlave` (`tempfile`, `KeyError: 'file'`); no
   toca el contraste. Queda pendiente de revisar.
+
+**El jurado de las aristas nuevas de la corrida 31 (1-dic, antes de
+lanzarlo).** El usuario eligió, entre juzgar todas (unos US$11, subiendo el
+tope), ninguna o lo que alcance, **lo que alcance: unos US$4.6, sin subir el
+tope de US$67** (van unos US$61.8). La regla se fija después de ver el
+contraste, pero no usa la base ni ninguna anotación del experto.
+
+- **Qué se juzga:** de las 4 917 aristas nuevas, las 2 235 con signo
+  (`activates` o `represses`), con su oración de mayor probabilidad
+  (`juez --max-por-arista 1`). Son 2 019 llamadas distintas por juez (la
+  misma oración sostiene varias aristas de un operón). Orden: más artículos
+  primero, después más oraciones, después `tf` y `blanco`. Las 2 682
+  `regulates` quedan sin juicio.
+- **Con qué:** el jurado v1 (los tres jueces, prompt `anotador_v1`, contexto
+  de la corrida 31, voto 1 de 3), que es el adoptado y el más barato; el de
+  subagentes costaría más de lo que queda.
+- **El gasto, en dos etapas, porque el costo por llamada ha ido de US$0.0023
+  a US$0.0028:** primero las 1 730 primeras del orden (1 600 llamadas
+  distintas), con topes de US$1.72, 1.03 y 1.85 (gpt-oss-120b, gpt-oss-20b,
+  Qwen3-235B; **US$4.60 en total**). Las 505 restantes (419 llamadas) solo si
+  sobra, con topes iguales a lo que sobre de los US$4.60. Una oración que no
+  alcancen a leer los tres jueces se queda sin juicio.
+- **Las aristas que ya estaban conservan su veredicto:** la hoja de la
+  corrida 31 se arma con todas las oraciones de la red (sin tope), y cada
+  oración que el jurado ya juzgó en la corrida 29 hereda su veredicto (misma
+  oración, mismo artículo, mismas entidades; `jurado_herencia.py`). El paso
+  `juez` no cuenta las oraciones sin juzgar. Se comprueba que las 13 065
+  aristas de la corrida 29 quedan con el mismo nivel.
+- **Qué se reporta:** cuántas aristas hay en cada nivel, y las nuevas
+  aparte. El contraste con la base no se vuelve a medir: los niveles no
+  cambian qué aristas tiene la red.
