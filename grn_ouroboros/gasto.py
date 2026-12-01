@@ -39,7 +39,6 @@ PRECIOS = {
     "qwen.qwen3-235b-a22b-2507-v1:0": (0.22, 0.88),
     "openai.gpt-oss-120b-1:0": (0.15, 0.60),
     "openai.gpt-oss-20b-1:0": (0.07, 0.30),
-    "deepseek.v3.2": (0.62, 1.85),
 }
 
 _PERFIL = re.compile(r"^(?:us|global)\.")

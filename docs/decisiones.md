@@ -1825,3 +1825,13 @@ fuera Claude, sin nombrarlo; `CLAUDE.md` solo nombra Qwen y gpt-oss. El
 resultado fue negativo (solo: 94.7 % de precisión, retiene 67.6 %, κ 0.31
 en la tanda 1). Falta que el usuario decida: cerrar otra vez la lista
 blanca (recomendado: la prueba terminó) o dejarlo y actualizar `CLAUDE.md`.
+
+**Resuelto (30-nov-2026): la lista blanca se cerró.** El usuario decidió
+cerrarla. `deepseek.v3.2` salió de `agente.validar_modelo_bedrock` y de
+`gasto.PRECIOS`, que quedan como antes de `49b2a37`; las pruebas ahora
+exigen que DeepSeek se rechace. Los jueces permitidos vuelven a ser Qwen y
+gpt-oss, como dice `CLAUDE.md`, que no cambia. Lo que DeepSeek-V3.2 ya
+respondió (tanda 1 y la hoja de la tanda 3, US$0.75 en total) se conserva
+en `salidas/`, y «4 de 7» se puede medir como secundario porque el voto solo
+lee esos archivos. Volver a llamarlo exige abrir la lista otra vez, con una
+decisión nueva.

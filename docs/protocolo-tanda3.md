@@ -334,3 +334,8 @@ modelo; la elección de DeepSeek-V3.2 y su entrada a la lista blanca fueron
 de Hermes y quedan pendientes de su confirmación (`docs/decisiones.md`).
 Todas las llamadas a Bedrock salieron de la laptop; en el servidor no hay
 llaves de AWS.
+
+**Cierre del punto 7 (30-nov-2026, antes de recibir la anotación).** El
+usuario decidió cerrar la lista blanca: DeepSeek-V3.2 ya no se puede llamar
+(`docs/decisiones.md`). No cambia nada de lo que se mide: sus respuestas a
+la hoja ya están guardadas y «4 de 7» sigue como secundario.
