@@ -263,3 +263,10 @@ Con el criterio de la enmienda 4 (mayor precisión reteniendo al menos 70 %)
 **queda congelado «al menos 4 de 7»**. Frente a «4 de 6» cambia poco en la
 tanda 1 (98.8 % y 75.2 % contra 100 % y 73.3 %). DeepSeek-V3.2 lee la hoja
 de la tanda 3 una vez, con tope de US$0.6, como dice la enmienda 4.
+
+**Hecho (30-nov).** DeepSeek-V3.2 leyó la hoja de la tanda 3: 100 ítems,
+ninguna abstención, US$0.25. Votos ya calculados, sin mirarlos:
+`tanda3/votos_4de6/anotaciones.csv` y `tanda3/votos_4de7/anotaciones.csv`
+(respaldo en el servidor). Al medir, una corrida de `precision_curador` con
+`--jurado` por cada filtro: `jurado/votos` (v1), `subagentes/votos`,
+`votos_4de6` y `votos_4de7`.
