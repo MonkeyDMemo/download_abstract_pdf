@@ -249,3 +249,12 @@ estaban; la anterior, en `juez/ouroboros/anotaciones_v1.csv`).
 `red_juez.tsv` anterior: `red_juez_v1_20261127.tsv`. Las derivadas
 `c29_alta` (2 516 aristas) y `c29_alta_media` (3 488) se regeneraron; su
 contraste con la base no se vuelve a medir sin una enmienda.
+
+**Enmienda (30-nov, antes de medir): el contraste de las derivadas con el
+jurado completo.** El usuario lo pidió. Una vez, en el servidor, con
+`contraste_derivadas.sh corrida29_run22`, sobre las derivadas regeneradas
+con los nombres `c29_alta_completo` (2 516 aristas) y
+`c29_alta_media_completo` (3 488), para no pisar las del 27-nov. Se reporta
+la cifra principal (sin BioBERT, con dirección), el signo y la de
+abstención, al lado de las del 27-nov (alta 480 de 1 560, signo 272/317;
+alta y media 591, signo 307/364). Nada se ajusta después.
