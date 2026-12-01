@@ -224,6 +224,10 @@ _QWEN_BEDROCK = re.compile(r"^(?:us\.|global\.)?qwen\.[a-z0-9][a-z0-9.:-]*$")
 # modelos de OpenAI) ni el clasificador `gpt-oss-safeguard`.
 _GPT_OSS_BEDROCK = re.compile(
     r"^(?:us\.|global\.)?openai\.gpt-oss-(?:20b|120b)-[0-9]+:[0-9]+$")
+# DeepSeek-V3 (v3.1 y v3.2), solo para la prueba del juez fuerte de la tanda 3
+# (docs/protocolo-tanda3.md, enmienda 4): modelo abierto, no es Claude.
+_DEEPSEEK_BEDROCK = re.compile(
+    r"^(?:us\.|global\.)?deepseek\.v3(?:\.[0-9]+|-v[0-9]+:[0-9]+)$")
 # Se rechazan aunque casen con la lista blanca (`qwen.claude-x` casaría).
 _NUNCA = ("anthropic", "claude")
 _REGION = re.compile(r"^[a-z]{2}(?:-gov)?-[a-z]+-[0-9]{1,2}$")
@@ -383,11 +387,13 @@ def validar_modelo_bedrock(model_id):
         raise ValueError("El juez nunca es Claude: el modelo %r no se acepta."
                          % model_id)
     if not (_QWEN_BEDROCK.fullmatch(model_id)
-            or _GPT_OSS_BEDROCK.fullmatch(model_id)):
+            or _GPT_OSS_BEDROCK.fullmatch(model_id)
+            or _DEEPSEEK_BEDROCK.fullmatch(model_id)):
         raise ValueError("Con bedrock solo se acepta un Qwen (qwen.…, "
-                         "us.qwen.… o global.qwen.…) o un gpt-oss "
-                         "(openai.gpt-oss-120b-1:0, openai.gpt-oss-20b-1:0), "
-                         "sin ARN; %r no lo es." % model_id)
+                         "us.qwen.… o global.qwen.…), un gpt-oss "
+                         "(openai.gpt-oss-120b-1:0, openai.gpt-oss-20b-1:0) "
+                         "o un DeepSeek-V3 (deepseek.v3.2), sin ARN; %r no "
+                         "lo es." % model_id)
     return model_id
 
 

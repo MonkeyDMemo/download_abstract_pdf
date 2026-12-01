@@ -198,3 +198,48 @@ de otros artículos (16 con alguna que coincide, 6 con alguna que contradice);
 el resto no tenía oraciones del par o no tenía locus. Esos estados también
 dicen, en total, cuántos ítems vio el coordinador sin relación; es un
 conteo agregado y no se usa para nada antes de medir.
+
+## Enmienda 4 (30-nov-2026): un filtro de al menos 80 % y un juez fuerte
+
+Antes de correr el juez fuerte y antes de que el experto anote. El usuario
+pidió llevar la precisión del filtro a 80 % o más.
+
+**Paso 1, sin gasto: el voto de los seis jueces.** Se juntan los tres del
+jurado v1 y los tres del jurado de subagentes v3 (lector, segundo lector,
+coordinador) y se acepta con al menos k votos de `si`. En la tanda 1
+(desarrollo, `jurado-barrido`, solo conteos):
+
+| k de 6 | Precisión | Retiene |
+|---|---|---|
+| 1 | 93.7 % | 84.8 % |
+| 2 | 95.7 % | 83.8 % |
+| 3 | 95.4 % | 79.0 % |
+| **4** | **100.0 % (77/77)** | **73.3 %** |
+| 5 | 100.0 % | 65.7 % |
+
+La tanda 1 es más fácil que la 2 (la red sin filtro acierta 53 % contra
+39 %), y ahí todos los umbrales pasan de 93 %: no distingue cuál llega a 80 %
+en una población más difícil. **Criterio, elegido después de ver esta tabla
+y con lo que ya se sabía de la tanda 2** (allí el v1 solo pasó de 80 % con
+3 de 3, reteniendo 72 %): el umbral de mayor precisión que retenga al menos
+70 % en la tanda 1. **Queda congelado «al menos 4 de 6».** Secundario, «al
+menos 2 de 6» (el de mayor precisión que retiene 75 %).
+
+**Paso 2, con gasto: un juez fuerte, una sola prueba.** DeepSeek-V3.2 en
+Bedrock (`deepseek.v3.2`, us-west-2; modelo abierto, no es Claude; se agregó
+a la lista blanca solo para esto), con el prompt v1, el contexto de cada
+hoja y la configuración `principal` (T 0, 512 tokens). Precio US$0.62 y
+1.85 por millón de tokens de entrada y salida.
+
+- **En la tanda 1, una vez,** con tope de US$1: su precisión y retención
+  solo, y el voto de los siete jueces con k de 1 a 7. Con eso, y con el
+  mismo criterio del paso 1 (mayor precisión reteniendo al menos 70 %), se
+  congela **una** regla con él, en una enmienda antes de la tanda 3.
+- **En la tanda 3, una vez,** con tope de US$0.6, antes de que el experto
+  anote; sus respuestas no se miran hasta medir.
+- **Qué se reporta en la tanda 3:** el agente con el v1, con el de
+  subagentes, con «4 de 6» y con la regla del juez fuerte, en la misma
+  corrida de `precision_curador --jurado` (una por filtro). Se dice que
+  hay varias comparaciones y que con 100 ítems el margen es de unos ±10
+  puntos: una diferencia de 5 puntos entre filtros no es una diferencia.
+- **El tope de la nube no cambia** (US$67; quedan unos US$6).

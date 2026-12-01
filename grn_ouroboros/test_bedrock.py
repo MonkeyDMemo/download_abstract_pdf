@@ -42,7 +42,10 @@ RECHAZADOS = ("", None, "anthropic.claude-3-5-sonnet",
               "eu.qwen.qwen3-32b-v1:0", "qwen.qwen3-32b-v1:0\n",
               " qwen.qwen3-32b-v1:0", "qwen.", 42)
 ACEPTADOS = ("qwen.qwen3-235b-a22b-2507-v1:0", "us.qwen.qwen3-32b-v1:0",
-             "global.qwen.qwen3-coder-480b-a35b-v1:0")
+             "global.qwen.qwen3-coder-480b-a35b-v1:0", "deepseek.v3.2",
+             "deepseek.v3-v1:0", "us.deepseek.v3.2")
+RECHAZADOS = RECHAZADOS + ("deepseek.r1-v1:0", "deepseek.v3.2.claude",
+                           "deepseek.coder", "deepseek.")
 
 
 class PruebasCandado(unittest.TestCase):
