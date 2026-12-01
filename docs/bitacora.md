@@ -8,6 +8,23 @@ Para el detalle técnico de cada punto está
 
 ---
 
+## 30 de noviembre de 2026 — subagentes en la tanda 2 y el jurado completo de la corrida 29
+
+- **El jurado de subagentes v3 en el corte de 100 de la tanda 2** (enmienda 8
+  de `protocolo-tanda2.md`, registrada antes): precisión 33/44 = 75.0 %,
+  retiene 84.6 %; el jurado v1, 72.9 % y 89.7 %. Pasa la regla; empate
+  dentro del ruido. US$0.34.
+- **El jurado completo de la corrida 29:** subagentes en las 1 765 oraciones
+  nuevas y el v1 en las 4 628 sin juzgar, US$15.08 (8 centavos sobre el
+  tope, anotado). Ninguna arista sin juicio; alta 2 185 → 2 516.
+- **Contraste** (enmienda antes de medir): alta recupera 548 de 1 560
+  (35.1 %, eran 480), alta y media 638 (40.9 %, eran 591); signo 85 %.
+- La corrida se cortó la noche del 29 por suspensión de la laptop y se
+  retomó desde la caché. La descarga de PDF del corpus amplio sigue (102 al
+  30-nov). Nube: unos US$61 de US$67.
+
+---
+
 ## 28 de noviembre de 2026 (noche) — el jurado de subagentes, fases 1 a 3
 
 `docs/jurado-subagentes.md` y la enmienda 3 de `docs/protocolo-tanda3.md`.

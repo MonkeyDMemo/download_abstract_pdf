@@ -258,3 +258,19 @@ con los nombres `c29_alta_completo` (2 516 aristas) y
 la cifra principal (sin BioBERT, con dirección), el signo y la de
 abstención, al lado de las del 27-nov (alta 480 de 1 560, signo 272/317;
 alta y media 591, signo 307/364). Nada se ajusta después.
+
+**Medido (30-nov, una vez, servidor en `7f6bc89`; el código del contraste no
+cambió en `a8922b5`).** Cifra principal sobre las 1 560 filas, sin BioBERT:
+
+| Red | Aristas | Recupera con dirección | Signo de acuerdo |
+|---|---|---|---|
+| Corrida 29 completa | 13 065 | 793 (50.8 %) | 369/431 (85.6 %) |
+| Alta, 27-nov | 2 185 | 480 (30.8 %) | 272/317 (85.8 %) |
+| **Alta, jurado completo** | **2 516** | **548 (35.1 %)** [32.8, 37.5] | 311/366 (85.0 %) |
+| Alta y media, 27-nov | 3 218 | 591 (37.9 %) | 307/364 (84.3 %) |
+| **Alta y media, jurado completo** | **3 488** | **638 (40.9 %)** [38.5, 43.4] | 339/399 (85.0 %) |
+
+Con abstención: alta 311/521 (59.7 %), alta y media 339/601 (56.4 %), contra
+«siempre activates» 72.7 % y 72.5 %. La red de confianza alta es el 19 % de
+la red y tiene el 69 % de lo que coincide con la base (548 de 793; el 27-nov,
+17 % y 65 %). Pares fuera de la base: 1 960 en alta, 2 765 en alta y media.
