@@ -6,7 +6,7 @@ encabezado: Memoria técnica · GRN de P. aeruginosa PAO1 desde la literatura
 autor: Guillermo Resendiz
 asesor: Dr. Edgardo Galán-Vásquez
 institucion: IIMAS, UNAM
-version: v0.7 (borrador) · 29-nov-2026
+version: v0.8 (borrador) · 30-nov-2026
 -->
 
 ## Ficha técnica
@@ -24,7 +24,7 @@ version: v0.7 (borrador) · 29-nov-2026
 | Núcleo | Python ≥ 3.8, solo biblioteca estándar, SQLite |
 | Entornos aparte | `.venv` (torch, transformers) para BioBERT; `.venv-nlp` (spaCy) para la sintaxis; `.venv-pdf` (PyMuPDF) para el texto de los PDF; `.venv-ouroboros` (Strands): Ollama en el servidor y Amazon Bedrock desde la laptop |
 | Pruebas | 2,150 en la raíz, 540 en `etapa2/` y 394 en `grn_ouroboros/` |
-| Estado al 29-nov | recall dirigido contra la base curada: 41.2 % (corrida 4) → 50.8 % (corrida 29); 55.6 % sumando el agente curador (exploratorio). Tanda 2 cerrada en 100 ítems; jurado de 3 agentes como juez. Tanda 3 (100 relaciones del agente curador) lista para el experto. Jurado de subagentes y servidor MCP (exploratorios). Nube: unos US$45.5 de un tope de US$67 |
+| Estado al 30-nov | recall dirigido contra la base curada: 41.2 % (corrida 4) → 50.8 % (corrida 29); 55.6 % sumando el agente curador (exploratorio). Toda la red de la corrida 29 juzgada: confianza alta 2,516 aristas (19 % de la red) con 548 de las 1,560 filas (35.1 %). Jurado de subagentes en la tanda 2: 75.0 % de precisión, retiene 84.6 %. Tanda 3 (100 relaciones del agente curador) con el experto. Corpus amplio (12,226 artículos más) en descarga. Nube: unos US$61 de un tope de US$67 |
 
 ## 1. Objetivo y alcance
 
@@ -615,17 +615,21 @@ Las corridas conviven; la red oficial sigue siendo la corrida 4.
   un gen que solo nombra la capa, pero la ganancia no se reparte entre los dos.
 - **El signo no mejora:** cuando la red da signo acierta 86 %, y decir
   siempre «activa» sigue ganando con la abstención como error (73 %).
-- **Niveles de confianza en la corrida 29** (jurado por herencia: solo se
-  juzgaron las oraciones nuevas; US$3.28):
+- **Niveles de confianza en la corrida 29.** El 27-nov se juzgaron por
+  herencia solo las oraciones nuevas (US$3.28) y quedaron 205 aristas sin
+  juicio. El 30-nov se completó: el jurado de subagentes en las 1,765
+  oraciones de las aristas nuevas y el jurado v1 en las 4,628 que no tenían
+  veredicto (US$15.08). Ya no queda ninguna arista sin juicio. Contraste
+  medido una vez, con su enmienda antes:
 
-| Nivel | Aristas | Filas de la base que recupera |
-|---|---|---|
-| Alta | 2,185 | 480 (30.8 %) |
-| Alta y media | 3,218 | 591 (37.9 %) |
-| Toda la red | 13,065 | 793 (50.8 %) |
+| Nivel | Aristas (27-nov → 30-nov) | Filas de la base que recupera | Signo de acuerdo |
+|---|---|---|---|
+| Alta | 2,185 → **2,516** | 480 (30.8 %) → **548 (35.1 %)** | 85.0 % |
+| Alta y media | 3,218 → **3,488** | 591 (37.9 %) → **638 (40.9 %)** | 85.0 % |
+| Toda la red | 13,065 | 793 (50.8 %) | 85.6 % |
 
-  La confianza alta es el 17 % de la red y trae el 61 % de lo que se
-  recupera: es por donde conviene empezar a curar.
+  La confianza alta es el 19 % de la red y trae el 69 % de lo que se
+  recupera (el 27-nov, 17 % y 61 %): es por donde conviene empezar a curar.
 
 **Lo que no funcionó:**
 
@@ -644,7 +648,10 @@ Las corridas conviven; la red oficial sigue siendo la corrida 4.
 | Otras (oraciones distintas, autorregulación) | 3 |
 
 - La base cita 92 artículos que el corpus no tiene; 79 están en una búsqueda
-  amplia de PubMed sobre el tema (14,518 artículos). De las 362 filas que solo
+  amplia de PubMed sobre el tema (14,518 artículos). **En curso (desviación 4
+  de `protocolo-mejoras-nov.md`):** se bajó esa búsqueda entera (no los 79:
+  la selección no usa la base): 12,226 resúmenes nuevos y 4,659 artículos
+  con XML de PMC; los PDF siguen bajando. La corrida 30 se medirá una vez. De las 362 filas que solo
   citan artículos de fuera, 158 citan alguno de esos 79; las otras 204 cuelgan
   de, a lo más, 13 artículos que esa búsqueda no encuentra.
 - Lectura: lo que falta está fuera del texto que tenemos (artículos que no se
@@ -822,6 +829,19 @@ Un juez de la rúbrica hecho de agentes de Strands con tareas chicas
   está dentro del ruido y se eligió con esos datos.
 - **Costo:** US$0.0028 por oración en la fase de humo; US$1.28 en total por
   las fases 1 a 3 (de un tope de US$5.30).
+- **Prueba en la tanda 2** (enmienda 8 de `protocolo-tanda2.md`, escrita
+  antes; las 100 oraciones que el experto ya había anotado, una vez):
+
+| | Precisión (dirección de la red) | Retiene |
+|---|---|---|
+| Jurado de subagentes v3 | **33/44 = 75.0 %** [60.6, 85.4] | **84.6 %** |
+| Jurado v1 | 35/48 = 72.9 % | 89.7 % |
+| Sin filtro | 39/100 = 39.0 % | — |
+
+  Pasa su regla (al menos 72.9 % y retiene al menos 80 %), pero los dos
+  jurados empatan dentro del ruido. Por eso se usa donde importa más y el
+  v1 donde hay muchas oraciones: el de subagentes cuesta unas dos veces más
+  por oración.
 
 ### 7.3 El servidor MCP
 
@@ -955,9 +975,12 @@ curar`): `docs/agente-curador.md`.
   mirarla, pero sus cifras son de desarrollo, no de prueba independiente.
 - **Un solo anotador experto;** acuerdo entre anotadores en curso (50 ítems,
   segunda anotadora).
-- **El agente curador y el jurado de subagentes aún sin cifra de prueba:**
-  las dos se miden con la tanda 3; con 100 ítems el margen es de unos ±10
-  puntos.
+- **El agente curador aún sin cifra de prueba:** se mide con la tanda 3;
+  con 100 ítems el margen es de unos ±10 puntos. El jurado de subagentes ya
+  tiene la de la tanda 2 (75.0 %), que empata con el v1.
+- **El corpus amplio hará crecer la red** y, sin filtro, bajar su
+  precisión; con lo que queda de presupuesto en la nube no se podrán juzgar
+  todas sus aristas nuevas.
 - **Tesis:** el agente curador con revisión humana, clasificador propio
   entrenado con las oraciones que calificó el jurado, ampliar el corpus a los
   ~14,500 artículos del tema, material suplementario, ajuste fino del juez
@@ -1022,7 +1045,15 @@ curar`): `docs/agente-curador.md`.
   enmienda 1 registra las huellas de la hoja; la 2, el jurado v1 sobre la
   hoja; la 3, el jurado de subagentes v3, congelado con la tanda 1.
 - **Jurado de subagentes:** su diseño, regla, fases y topes, escritos antes de
-  programar; cada versión, anotada antes de correrla.
+  programar; cada versión, anotada antes de correrla. Su medición en el corte
+  de 100 de la tanda 2 se registró antes como la enmienda 8 de
+  `protocolo-tanda2.md`.
+- **Desviación 4 (29-nov):** el corpus amplio de la búsqueda de PubMed,
+  registrado antes de bajar.
+- **El jurado completo de la corrida 29 (30-nov):** al retomarse tras un
+  corte, el tope de cada proceso volvió a contar desde cero; el total
+  (US$15.08) pasó en 8 centavos el tope escrito. El contraste de las redes de
+  confianza se registró antes de medir.
 
 ## Anexo C. Documentos de referencia
 
