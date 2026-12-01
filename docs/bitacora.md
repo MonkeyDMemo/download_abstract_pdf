@@ -4213,3 +4213,15 @@ bloque 1.
 **Calcular precisión contra el patrón de oro.** No es una omisión: sería un
 número falso, por las razones de arriba. Si alguien lo intenta, el programa se
 niega y explica por qué.
+
+## 1-dic-2026: el corpus amplio, corridas 31 y 32
+
+Desviación 6 de `docs/protocolo-mejoras-nov.md`. Corpus `amplio-20261127`
+(14 637 artículos: agosto más la búsqueda amplia; 5 639 con XML y 1 153 solo
+con PDF) y `amplio-base-20261201` (más los 15 que solo cita la base). La
+corrida 31 (A) recupera con dirección **868 de 1 560 filas (55.6 %)** contra
+793 (50.8 %) de la corrida 29; techo 978 (62.7 %); 17 982 aristas, 4 917
+nuevas y ninguna perdida. La 32 (B), aparte: 870 (55.8 %). Todo en la laptop,
+sin nube; la laptop se reinició sola a media corrida y se retomó de la caché.
+La descarga de PDF de la búsqueda amplia quedó en 4 452 de 11 241 y sigue
+pendiente; las 4 917 aristas nuevas no tienen veredicto del jurado.

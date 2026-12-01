@@ -355,3 +355,48 @@ congelar con lo que hay, para medir antes del 2-dic.
   aristas nuevas. Qué se juzga se decide con los conteos de la corrida,
   sin mirar el contraste, y se le dice antes al usuario cuánto cuesta. Las
   aristas que ya estaban en la corrida 29 conservan su veredicto.
+
+**Hecho y medido (1-dic).** El bronce del A quedó como **corrida 31** y el
+del B como **corrida 32** (el número 30 ya estaba usado en la base local).
+La laptop se reinició sola a las 11:53 (apagado inesperado, según el registro
+de Windows) con el flujo del A en el paso `capa`; se retomó a las 14:33 desde
+la caché, después de borrar el candado que dejó (`.flujo.lock`, sin ningún
+flujo vivo). La clasificación ya estaba completa y los archivos íntegros.
+
+| | Corrida 29 | **A, corrida 31** | B, corrida 32 |
+|---|---|---|---|
+| Artículos del corpus | 2 361 | 14 637 | 14 652 |
+| Oraciones candidatas | 56 889 | 108 907 | 109 015 |
+| Pares clasificados | 137 113 | 217 312 (80 199 nuevos) | 217 598 |
+| Aristas de `red.tsv` | 13 065 | **17 982** | 17 994 |
+
+Contraste, una vez, en el servidor en `2eb4113` (el código del contraste no
+cambió desde `7f6bc89`; `contraste_derivadas.sh <carpeta> base`; la corrida
+29 pasó por el mismo guion y reprodujo 793). Las carpetas subidas coinciden
+con las de la laptop por sha256. Cifra principal, sin BioBERT, sobre las
+1 560 filas:
+
+| | Corrida 29 | **A, corrida 31** | B, corrida 32 (aparte) |
+|---|---|---|---|
+| Recupera con dirección | 793 (50.8 %) [48.4, 53.3] | **868 (55.6 %)** [53.2, 58.1] | 870 (55.8 %) [53.3, 58.2] |
+| En cualquier dirección | 826 (52.9 %) | 904 (57.9 %) | 906 (58.1 %) |
+| Signo de acuerdo cuando da signo | 369/431 (85.6 %) | 409/473 (86.5 %) | 410/474 (86.5 %) |
+| Con abstención | 369/734 (50.3 %) | 409/807 (50.7 %) | 410/809 (50.7 %) |
+| «Siempre activates» en esas filas | 73.4 % | 73.2 % | 73.2 % |
+| Techo (regla a, con expansión) | 887 (56.9 %) | **978 (62.7 %)** | 979 (62.8 %) |
+| Filas que citan un artículo del corpus | 1 198 | 1 356 | 1 559 |
+| Pares de la red que la base no registra | 11 655 | 16 322 | 16 332 |
+
+- **Las aristas nuevas del A:** 4 917, y no se perdió ninguna de las 13 065.
+  Las 4 917 salen solo de artículos fuera de `v0-agosto` (2 438 artículos de
+  los 4 026 de la red). 2 682 son `regulates`, 1 227 `activates` y 1 008
+  `represses`; 608 tienen dos artículos o más y las sostienen 9 585
+  oraciones. Ninguna tiene veredicto del jurado todavía.
+- **El B casi no cambia la cifra** (+2 filas, +12 aristas): con sus 15
+  artículos pasan a estar en el corpus 203 filas más, pero el techo solo sube
+  1. Es compatible con que esas filas vengan de tablas o material
+  suplementario y no del texto; no se comprobó.
+- **Pruebas en el servidor:** 2 153 OK con el intérprete del proyecto. Con el
+  `python3` del sistema (3.8.10) hay 1 error en
+  `pruebas.test_openalex.PruebasLlave` (`tempfile`, `KeyError: 'file'`); no
+  toca el contraste. Queda pendiente de revisar.
