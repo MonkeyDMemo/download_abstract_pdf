@@ -1807,3 +1807,10 @@ GPU del servidor tarda ~4 s por oración y la red de agosto no cabía.
 
 **Estatus.** Exploratorio, registrado antes de correr en la enmienda 5 de
 `protocolo-tanda2.md`.
+
+## La lista de PMID de la base sale del servidor (30-nov-2026)
+
+El asesor autorizó sacar del servidor la lista de artículos (PMID) que cita
+la base curada; hasta ahora de la base solo salían conteos (`CLAUDE.md`).
+Sale **solo la lista de PMID**, nada más de la base. Uso y forma de
+reportarlo: desviación 5 de `docs/protocolo-mejoras-nov.md`.

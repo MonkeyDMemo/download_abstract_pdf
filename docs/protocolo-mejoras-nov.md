@@ -274,3 +274,26 @@ Con abstención: alta 311/521 (59.7 %), alta y media 339/601 (56.4 %), contra
 «siempre activates» 72.7 % y 72.5 %. La red de confianza alta es el 19 % de
 la red y tiene el 69 % de lo que coincide con la base (548 de 793; el 27-nov,
 17 % y 65 %). Pares fuera de la base: 1 960 en alta, 2 765 en alta y media.
+
+## Desviación 5 (30-nov-2026): la lista de artículos que cita la base
+
+Antes de sacar nada del servidor. El usuario informa el 30-nov que el
+asesor autorizó sacar del servidor **la lista de PMID que cita la base
+curada** (la petición 1 del correo del 27-nov).
+
+- **Qué sale:** solo los PMID que citan las filas exigibles de la base (sin
+  las filas de homología y sin los artículos de `excluir_pmid_b.tsv`), uno
+  por renglón, ordenados. Ni las relaciones, ni los genes, ni cuántas filas
+  cita cada uno. Vive fuera de git (`salidas/fuentes/pmids_base.txt`) y en
+  `$RAIZ/listas/` del servidor.
+- **Para qué:** bajar los artículos citados que el corpus no tiene
+  (resumen, XML y PDF) y priorizar el PDF de los citados que solo tienen
+  resumen.
+- **Cómo se reporta:** elegir artículos porque la base los cita y medir
+  contra la misma base es en parte circular. La cobertura de una corrida que
+  incluya artículos traídos con la lista se reporta **aparte** («con los
+  artículos que cita la base») y no reemplaza a la cifra principal; lo que
+  venga de la búsqueda amplia (desviación 4) se reporta sin esos
+  artículos, para que sus cifras no se mezclen.
+- **Qué no se hace:** ningún modelo ve la lista ni aprende de ella; no se
+  usa para elegir aristas, oraciones ni umbrales.
