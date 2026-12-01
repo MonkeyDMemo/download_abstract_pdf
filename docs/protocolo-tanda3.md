@@ -243,3 +243,23 @@ hoja y la configuración `principal` (T 0, 512 tokens). Precio US$0.62 y
   hay varias comparaciones y que con 100 ítems el margen es de unos ±10
   puntos: una diferencia de 5 puntos entre filtros no es una diferencia.
 - **El tope de la nube no cambia** (US$67; quedan unos US$6).
+
+## Enmienda 5 (30-nov-2026): el juez fuerte en la tanda 1 y la regla congelada
+
+DeepSeek-V3.2 en la tanda 1: US$0.50, 2 abstenciones. **Solo, no es mejor
+que los jueces que ya teníamos:** precisión 71/75 = 94.7 %, retiene 67.6 %,
+κ 0.31 (los otros seis, de 0.32 a 0.44; gpt-oss-20b, el de mayor acuerdo).
+
+El voto de los siete:
+
+| k de 7 | Precisión | Retiene |
+|---|---|---|
+| 2 | 95.7 % | 83.8 % |
+| 3 | 95.5 % | 80.0 % |
+| **4** | **98.8 % (79/80)** | **75.2 %** |
+| 5 | 100.0 % | 67.6 % |
+
+Con el criterio de la enmienda 4 (mayor precisión reteniendo al menos 70 %)
+**queda congelado «al menos 4 de 7»**. Frente a «4 de 6» cambia poco en la
+tanda 1 (98.8 % y 75.2 % contra 100 % y 73.3 %). DeepSeek-V3.2 lee la hoja
+de la tanda 3 una vez, con tope de US$0.6, como dice la enmienda 4.
