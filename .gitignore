@@ -54,3 +54,13 @@ modelo_limpio_run22/
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
 .claude/plans/
+
+# La lista de artículos que cita la base curada (desviación 5 de
+# docs/protocolo-mejoras-nov.md) y lo que sale de ella: el asesor autorizó
+# sacarla del servidor, no publicarla. Hoy vive en salidas/ y fuera del repo;
+# esto cubre una copia que caiga aquí por error.
+Articulos_base_pendientes*
+PDF_base_manual/
+pmids_base*.txt
+pa_base_citados_query.txt
+base_citados_pendientes*.csv
