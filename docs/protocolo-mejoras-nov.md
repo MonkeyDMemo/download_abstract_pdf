@@ -297,3 +297,20 @@ curada** (la petición 1 del correo del 27-nov).
   artículos, para que sus cifras no se mezclen.
 - **Qué no se hace:** ningún modelo ve la lista ni aprende de ella; no se
   usa para elegir aristas, oraciones ni umbrales.
+
+**Hecho (30-nov).** La lista salió del servidor (sha256 `9e96c009325e1cb3`,
+igual en los dos lados): **303 PMID** citados por las 2 077 filas
+exigibles. 287 están en la búsqueda amplia y 16 no. Consulta
+`pa_base_citados` (el texto de la consulta lleva los PMID y vive fuera de
+git, en `salidas/fuentes/`):
+
+- resúmenes: 288 ya estaban en la base local, 15 nuevos;
+- XML de PMC: 5 de los 15 nuevos;
+- PDF: 61 nuevos en dos pasadas (55 y 6); 54 siguen en error porque el
+  servicio abierto de PMC no responde (son artículos de PMC fuera del
+  subconjunto abierto, o el retiro anunciado del servicio).
+
+Corpus congelado `base-citados-20261130` (huella `2210e62062875e10`), solo
+para reportar aparte: 303 artículos, 115 con XML, 160 con PDF y **105 sin
+texto completo**. Los 105 se pueden pedir a la biblioteca de la UNAM
+(`cli.py export --pendientes`).
