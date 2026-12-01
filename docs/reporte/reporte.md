@@ -6,7 +6,7 @@ encabezado: Memoria técnica · GRN de P. aeruginosa PAO1 desde la literatura
 autor: Guillermo Resendiz
 asesor: Dr. Edgardo Galán-Vásquez
 institucion: IIMAS, UNAM
-version: v0.8 (borrador) · 30-nov-2026
+version: v0.9 (borrador) · 1-dic-2026
 -->
 
 ## Ficha técnica
@@ -15,16 +15,16 @@ version: v0.8 (borrador) · 30-nov-2026
 |---|---|
 | Objetivo | Extraer relaciones regulador → blanco (dirección y signo) de PubMed y PMC, cada una con su oración de evidencia, y medir su calidad |
 | Organismo | *P. aeruginosa* PAO1, identificadores locus tag `PA####` |
-| Corpus | v0-agosto: 2,361 artículos; 2,354 con resumen; 959 con XML JATS de PMC; 1,013 PDF abiertos (PMC, Europe PMC, Unpaywall y OpenAlex) convertidos a texto; 1,695 con texto completo y 666 solo con resumen |
+| Corpus | v0-agosto: 2,361 artículos; 2,354 con resumen; 959 con XML JATS de PMC; 1,013 PDF abiertos (PMC, Europe PMC, Unpaywall y OpenAlex) convertidos a texto; 1,695 con texto completo y 666 solo con resumen. Corpus amplio (`amplio-20261127`, 1-dic): 14,637 artículos (agosto más la búsqueda amplia del tema en PubMed); 5,639 con XML, 1,153 solo con PDF y 7,845 solo con resumen |
 | Diccionario | 5,642 genes (RefSeq, KEGG, UniProt); 572 marcados como factor de transcripción (FT). Capa aparte de 266 nombres de gen de la exportación pública de operones de PGD |
 | Operones | 4 fuentes (PGD, ODB, BioCyc, CDBProm) y un catálogo maestro |
 | Clasificador | BioBERT heredado, ajustado en *E. coli*; macro-F1 0.9335 en su prueba sin fuga |
-| Salida principal | `red.tsv` oficial (corrida 4, congelada): 8,827 aristas y 1,809 nodos (`nodos.tsv`, `red.graphml`, `manifiesto.json`). Red más reciente (corrida 29, con todo el texto y la capa de nombres): 13,065 aristas y 2,365 nodos, con el juicio del jurado y un nivel de confianza por arista |
+| Salida principal | `red.tsv` oficial (corrida 4, congelada): 8,827 aristas y 1,809 nodos (`nodos.tsv`, `red.graphml`, `manifiesto.json`). Red más reciente (corrida 29, con todo el texto y la capa de nombres): 13,065 aristas y 2,365 nodos, con el juicio del jurado y un nivel de confianza por arista. Red del corpus amplio (corrida 31): 17,982 aristas y 2,901 nodos; 2,754 de confianza alta y 2,743 sin juicio |
 | Referencias para evaluar | base curada del laboratorio (5,584 filas; 2,077 exigibles), muestra ciega (tanda 1: 198 de desarrollo; tanda 2: 100 de prueba), patrón de oro (190), CollecTF (333 pares) |
 | Núcleo | Python ≥ 3.8, solo biblioteca estándar, SQLite |
 | Entornos aparte | `.venv` (torch, transformers) para BioBERT; `.venv-nlp` (spaCy) para la sintaxis; `.venv-pdf` (PyMuPDF) para el texto de los PDF; `.venv-ouroboros` (Strands): Ollama en el servidor y Amazon Bedrock desde la laptop |
-| Pruebas | 2,150 en la raíz, 540 en `etapa2/` y 394 en `grn_ouroboros/` |
-| Estado al 30-nov | recall dirigido contra la base curada: 41.2 % (corrida 4) → 50.8 % (corrida 29); 55.6 % sumando el agente curador (exploratorio). Toda la red de la corrida 29 juzgada: confianza alta 2,516 aristas (19 % de la red) con 548 de las 1,560 filas (35.1 %). Jurado de subagentes en la tanda 2: 75.0 % de precisión, retiene 84.6 %. Tanda 3 (100 relaciones del agente curador) con el experto. Corpus amplio (12,226 artículos más) en descarga. Nube: unos US$61 de un tope de US$67 |
+| Pruebas | 2,153 en la raíz, 540 en `etapa2/` y 395 en `grn_ouroboros/` |
+| Estado al 1-dic | recall dirigido contra la base curada: 41.2 % (corrida 4) → 50.8 % (corrida 29) → **55.6 % (corrida 31, corpus amplio)**, con techo de 62.7 %. El agente curador sumado a la corrida 29 también da 55.6 % (exploratorio; no se ha corrido sobre el corpus amplio). Confianza alta: 2,516 aristas en la corrida 29 (548 de las 1,560 filas, 35.1 %) y 2,754 en la 31. Jurado de subagentes en la tanda 2: 75.0 % de precisión, retiene 84.6 %. Tanda 3 (100 relaciones del agente curador) con el experto. Nube: unos US$66.4 de un tope de US$67 |
 
 ## 1. Objetivo y alcance
 
@@ -134,7 +134,7 @@ flowchart TB
 
 ## 3. Cronología: cómo se construyó
 
-<!-- figura: cronologia | Figura 3. Fases de construcción, agosto a noviembre de 2026. -->
+<!-- figura: cronologia | Figura 3. Fases de construcción, agosto a diciembre de 2026. -->
 ```mermaid
 timeline
   title Construcción del pipeline, 2026
@@ -146,6 +146,7 @@ timeline
   Noviembre 5 : F10 · Jurado de agentes, texto de los PDF y red con niveles de confianza
   Noviembre 6-25 : F11 · OpenAlex y reintentos, corridas 25 y 27, dónde está el límite
   Noviembre 25-27 : F12 · Agente curador, capa de nombres, corrida 29
+  Nov 28 - Dic 1 : F13 · Jurado de subagentes y servidor MCP : Corpus amplio, corrida 31
 ```
 
 | Fase | Fechas | Qué se agregó | Por qué | Resultado |
@@ -163,6 +164,7 @@ timeline
 | F10 · Jurado y texto completo | 4–5 nov | Proveedor Bedrock con candado de modelo y tope de gasto; Qwen3-235B solo (enmienda 5); tanda 2 cerrada en 100 (desviación 2); jurado de 3 agentes (enmienda 6); conversor de PDF; corrida 20 con PDF; jurado sobre la red y niveles de confianza | Subir precisión y cobertura sin más anotación experta | El jurado cumple su regla: 72.9 % con 89.7 % de retención; recall dirigido 44.2 %; 1,829 aristas de confianza alta |
 | F11 · Más texto y el límite | 6–25 nov | PDF por OpenAlex (corrida 25); reintento de descargas (corrida 27); jurado por herencia (solo lo nuevo); reglas de dirección y signo con el jurado; conteos de dónde está lo que falta (`cobertura_articulo`, `cli tablas`) | Subir la cobertura con más texto y saber qué la limita | Recall dirigido 46.9 % y 47.2 %. Voltear flechas y poner signo con el jurado no mejoran; las tablas explican 6 de cada 100 filas que faltan |
 | F12 · Agente curador y nombres | 25–27 nov | Lector por artículo con Strands (dos modelos, citas comprobadas por programa); capa de 266 nombres de gen; segundo reintento (288 PDF); corrida 29 | Recuperar relaciones repartidas en el artículo y genes que el diccionario no nombraba | Corrida 29: 50.8 %. Con el agente: 55.6 %, y 128 filas más con el signo correcto |
+| F13 · Subagentes, MCP y corpus amplio | 28 nov–1 dic | Jurado de subagentes (v3) y servidor MCP; jurado completo de la corrida 29; búsqueda amplia del tema en PubMed (14,516 artículos) y, aparte, los artículos que cita la base; corridas 31 y 32 | Dar un nivel a toda la red y traer el texto que faltaba, sin elegir artículos con la base | Corrida 31: 55.6 % y techo de 62.7 %; 4,917 aristas nuevas, de las que el jurado confirma el 16 % de las que juzgó |
 
 **Incidentes con efecto en el diseño:**
 
@@ -184,6 +186,13 @@ timeline
   Genome DB, que es una vía cerrada por regla del proyecto (desafío de
   Cloudflare y `robots.txt`). Se usó en su lugar la exportación pública de su
   curador.
+- **30-nov.** Para probar un juez mayor se agregó DeepSeek-V3.2 a la lista
+  blanca sin que el modelo estuviera aprobado por nombre. Una revisión
+  externa lo señaló; la prueba salió negativa y la lista se cerró otra vez
+  el mismo día (solo Qwen y gpt-oss).
+- **1-dic.** La laptop se reinició sola a media corrida 31. Se retomó desde
+  la caché, sin repetir la clasificación; un proceso largo no debe depender
+  de una sola máquina sin respaldo.
 
 ## 4. Metodología por etapa
 
@@ -492,6 +501,10 @@ PLAN.md 2.4 en los 14 conteos en las dos corridas:
 - **Un modelo 30 veces mayor como juez único** (Qwen3-235B en Bedrock,
   enmienda 5): en el corte de 100 filtra con 78.8 % (26/33), pero retiene el
   66.7 %. No cumplió la regla (retener ≥ 80 %) y no juzgó la red solo.
+- **Un juez más grande** (DeepSeek-V3.2 en Bedrock, 30-nov, una sola
+  prueba): en la tanda 1, solo, filtra con 94.7 % (71/75) y retiene 67.6 %,
+  con κ 0.31; los seis jueces que ya había van de 0.32 a 0.44. Como séptimo
+  voto casi no cambia nada. Un modelo mayor no fue mejor juez aquí.
 - **Reglas simples, en la tanda 1:** marcar las enumeraciones de genes atrapa 2
   de las 93 oraciones falsas, y el número de artículos de la arista no sirve
   como filtro (2 a 4 artículos: 72 % de precisión; 5 o más: 48 %).
@@ -595,10 +608,10 @@ PubMed después de armar el corpus.
 - **«Sin respaldo»** quiere decir que su mejor oración no la sostiene, no que
   la relación sea falsa.
 
-### 6.7 Más texto y mejoras de noviembre (corridas 25 a 29)
+### 6.7 Más texto y mejoras de noviembre (corridas 25 a 31)
 
 Cada mejora tuvo una regla escrita antes de medir (`docs/protocolo-mejoras-nov.md`,
-desviaciones 1 a 3) y se midió una vez contra la base curada en el servidor.
+desviaciones 1 a 6) y se midió una vez contra la base curada en el servidor.
 Las corridas conviven; la red oficial sigue siendo la corrida 4.
 
 | Corrida | Qué agrega | Candidatas | Aristas | Recall dirigido (de 1,560) | Techo |
@@ -607,10 +620,11 @@ Las corridas conviven; la red oficial sigue siendo la corrida 4.
 | 20 | 341 PDF | 37,405 | 10,054 | 689 (44.2 %) | 49.0 % |
 | 25 | PDF bajados con OpenAlex | 45,494 | 11,214 | 732 (46.9 %) | 52.1 % |
 | 27 | reintento de descargas | 48,828 | 11,443 | 737 (47.2 %) | 52.6 % |
-| **29** | **288 PDF más y la capa de 266 nombres** | **56,889** | **13,065** | **793 (50.8 %)** | **56.9 %** |
+| 29 | 288 PDF más y la capa de 266 nombres | 56,889 | 13,065 | 793 (50.8 %) | 56.9 % |
+| **31** | **corpus amplio: 12,276 artículos más (6.8)** | **108,907** | **17,982** | **868 (55.6 %)** | **62.7 %** |
 
-- **Lo que sube la cobertura es el texto.** De la corrida 4 a la 29 hay 9.6
-  puntos más, sin cambiar el clasificador. En la corrida 29 entraron juntos el
+- **Lo que sube la cobertura es el texto.** De la corrida 4 a la 31 hay 14.4
+  puntos más (9.6 hasta la 29), sin cambiar el clasificador. En la corrida 29 entraron juntos el
   texto y los nombres: de sus 1,765 aristas nuevas, 1,036 tienen en un extremo
   un gen que solo nombra la capa, pero la ganancia no se reparte entre los dos.
 - **El signo no mejora:** cuando la red da signo acierta 86 %, y decir
@@ -647,13 +661,12 @@ Las corridas conviven; la red oficial sigue siendo la corrida 4.
 | Podrían estar en una tabla | 6 |
 | Otras (oraciones distintas, autorregulación) | 3 |
 
-- La base cita 92 artículos que el corpus no tiene; 79 están en una búsqueda
-  amplia de PubMed sobre el tema (14,518 artículos). **En curso (desviación 4
-  de `protocolo-mejoras-nov.md`):** se bajó esa búsqueda entera (no los 79:
-  la selección no usa la base): 12,226 resúmenes nuevos y 4,659 artículos
-  con XML de PMC; los PDF siguen bajando. La corrida 30 se medirá una vez. De las 362 filas que solo
-  citan artículos de fuera, 158 citan alguno de esos 79; las otras 204 cuelgan
-  de, a lo más, 13 artículos que esa búsqueda no encuentra.
+- La base cita 92 artículos que el corpus de agosto no tiene; 79 están en
+  una búsqueda amplia de PubMed sobre el tema. Esa búsqueda se bajó entera
+  (no los 79: la selección no usa la base) y es la corrida 31 (6.8). De las
+  362 filas que solo citan artículos de fuera, 158 citan alguno de esos 79;
+  las otras 204 cuelgan de, a lo más, 13 artículos que esa búsqueda no
+  encuentra.
 - Lectura: lo que falta está fuera del texto que tenemos (artículos que no se
   han bajado y, probablemente, material suplementario), no en un mejor modelo.
 - **Con la corrida 29** (28-nov, conteo en el servidor): 992 de las 1,560
@@ -661,6 +674,61 @@ Las corridas conviven; la red oficial sigue siendo la corrida 4.
   206 uno que solo tiene resumen (eran 230) y 362 solo artículos de fuera.
   Con el texto completo en mano, los dos genes están en una misma oración en
   35 % de esas filas; en 39 % el artículo solo nombra al regulador.
+
+### 6.8 El corpus amplio (corridas 31 y 32)
+
+En vez de bajar los artículos que la base cita, se bajó una búsqueda amplia
+del tema en PubMed y se corrió todo con el método de la corrida 29, sin
+cambiar ninguna regla. Las desviaciones 4 a 6 de
+`docs/protocolo-mejoras-nov.md` se escribieron antes de bajar, de congelar y
+de medir. La corrida 32 agrega los 15 artículos que solo cita la base y **se
+reporta aparte**: elegir artículos por estar en la base y medir contra ella
+es en parte circular.
+
+| | Corrida 29 | **Corrida 31 (corpus amplio)** | Corrida 32 (aparte) |
+|---|---|---|---|
+| Artículos | 2,361 | 14,637 | 14,652 |
+| Con texto completo | 1,695 | unos 6,800 | unos 6,800 |
+| Oraciones candidatas | 56,889 | 108,907 | 109,015 |
+| Aristas | 13,065 | **17,982** | 17,994 |
+| Recall dirigido (de 1,560) | 793 (50.8 %) [48.4, 53.3] | **868 (55.6 %)** [53.2, 58.1] | 870 (55.8 %) |
+| Signo, cuando la red da signo | 85.6 % (369/431) | 86.5 % (409/473) | 86.5 % (410/474) |
+| Techo | 887 (56.9 %) | **978 (62.7 %)** | 979 (62.8 %) |
+| Filas que citan un artículo del corpus | 1,198 | 1,356 | 1,559 |
+
+- **75 filas más y ninguna arista perdida.** Las 4,917 aristas nuevas salen
+  solo de artículos que no estaban en agosto. Los intervalos de 50.8 % y
+  55.6 % apenas se tocan.
+- **La descarga no había terminado al congelar:** se habían intentado los PDF
+  de 4,452 de 11,241 artículos. Lo que falta entra en una corrida posterior.
+- **La corrida 32 casi no cambia la cifra.** Con sus 15 artículos, 203 filas
+  más citan un artículo del corpus, pero el techo sube una sola fila. Es
+  compatible con que esas relaciones vengan de tablas o de material
+  suplementario; no se comprobó. De los 303 artículos que cita la base, 105
+  siguen sin texto completo (15 están en PMC y 90 no tienen copia abierta).
+- **El jurado sobre lo nuevo.** Con lo que quedaba del presupuesto (US$4.57)
+  el jurado v1 leyó la mejor oración de las aristas nuevas con signo: 2,181
+  de 2,235. **Confirma 351 (16.1 %)**: 241 en confianza alta y 110 en media;
+  156 al revés. En la corrida 29, alta y media son el 26.7 % de la red: lo
+  nuevo trae menos relaciones confirmadas que lo de agosto. Tener dos
+  artículos o más no ayuda (56 de 371).
+
+| Nivel | Corrida 29 | Corrida 31 | De ellas, aristas nuevas |
+|---|---|---|---|
+| Alta | 2,516 | **2,754** | 241 |
+| Media | 972 | 1,080 | 110 |
+| Al revés | 908 | 1,064 | 156 |
+| Sin respaldo | 8,669 | 10,341 | 1,676 |
+| Sin juicio | 0 | 2,743 | 2,734 |
+
+- **Sin juicio** quedan las 2,680 aristas nuevas `regulates` y 54 con signo
+  que no cupieron en el presupuesto.
+- **Las aristas que ya estaban heredan su veredicto:** 13,040 de 13,065
+  conservan su nivel. De las otras 25, 14 lo pierden porque la oración
+  juzgada ya no está entre sus evidencias y 11 lo ganan con una oración
+  recién juzgada.
+- **No se midió** cuántas filas de la base recupera la confianza alta de la
+  corrida 31, ni se corrió el agente curador sobre el corpus amplio.
 
 ## 7. Ouroboros: el agente v0, el jurado v1, el agente curador y el jurado de subagentes
 
@@ -795,6 +863,15 @@ no cumplió la regla de retención y no juzga solo.
   (la red sin filtro), «no más confiable que la red». El jurado v1 (US$0.24)
   y el jurado de subagentes (7.2, US$0.38) ya leyeron la hoja; sus
   respuestas no se miran hasta medir.
+- **Cuatro filtros leyeron la hoja de la tanda 3** antes que el experto: el
+  jurado v1, el de subagentes, «al menos 4 de 6» (los tres jueces de cada
+  uno) y «4 de 7» (con DeepSeek-V3.2). El principal es «4 de 6», congelado
+  con la tanda 1 (enmiendas 4 a 6 de `docs/protocolo-tanda3.md`); los otros
+  son descriptivos. Los seis votos no son independientes (son los mismos
+  tres modelos): en la tanda 1, «4 de 6» queda entre «2 de 3» y «3 de 3» del
+  jurado v1, que en la tanda 2 dieron 76.7 % y 82.4 %. Se dirá «supera 80 %»
+  solo si el límite inferior del intervalo lo rebasa, y siempre junto a la
+  cifra del agente sin filtro.
 - **Costo:** lectura completa del corpus US$6.95; la segunda prueba solo
   leyó lo nuevo (US$0.72). Jurado de cada muestra, US$0.48.
 
@@ -893,6 +970,10 @@ Formato: se decidió X; la alternativa Y se activa con el parámetro Z.
 | Jurado de subagentes v3: voto de tres jueces, 1 de 3 | el coordinador solo (v1, v2) | `jurado-subagentes --version`, `separar-subagentes` | el coordinador solo retenía 71 % en la tanda 1 |
 | La evidencia de otros artículos no cambia el veredicto | que el juez la use | — | la rúbrica juzga lo que dice el texto, no si la relación es cierta |
 | Servidor MCP de solo lectura, juez apagado por omisión | juez siempre prendido | `mcp_servidor --con-juez --tope-usd` | el juez gasta con las llaves de quien lo corre |
+| El corpus amplio va en una corrida aparte (31), con el método de la 29 | reemplazar la corrida 29 | `exportar --corpus amplio-20261127` | las corridas publicadas no se pisan; la oficial sigue siendo la 4 |
+| La cifra con los artículos que cita la base se reporta aparte (corrida 32) | sumarla a la principal | corpus `amplio-base-20261201` | elegir artículos por estar en la base y medir contra ella es en parte circular |
+| En la corrida 31 el jurado lee solo las aristas nuevas con signo | todas las nuevas | — | no alcanzaba el presupuesto de la nube; las `regulates` quedan sin juicio |
+| Lista blanca del juez: solo Qwen y gpt-oss | dejar DeepSeek-V3.2 | `agente.validar_modelo_bedrock` | su prueba no mejoró al jurado |
 
 Detalle de cada decisión: `docs/decisiones.md`.
 
@@ -921,12 +1002,21 @@ python flujo.py --corrida 20
 python -m grn_bronce.alias generar --pgd PAO1-operons-2021-07-19.csv
 python -m grn_bronce.cli exportar --con-pdf --alias-adicionales --rehacer --conservar-anteriores
 python flujo.py --corrida 29 --reusar-de salidas/flujo/corrida27_run22
+python cli.py query add pa_tema_amplio --archivo queries/pa_tema_amplio.txt
+python cli.py run pa_tema_amplio
+python cli.py fulltext --tipo xml --nombre pa_tema_amplio
+python cli.py fulltext --tipo pdf --nombre pa_tema_amplio
+python -m grn_bronce.cli exportar --corpus amplio-20261127 --con-pdf --alias-adicionales
+python flujo.py --corrida 31 --reusar-de salidas/flujo/corrida29_run22
 python -m unittest discover
 python visor_red.py --carpeta salidas/flujo/corrida4_run22 --salida visor.html
 .venv-ouroboros/Scripts/python -m grn_ouroboros.cli jurado-subagentes --version 2 --hoja H --salida S --tope-usd 1
 .venv-ouroboros/Scripts/python -m grn_ouroboros.mcp_servidor            # stdio
 .venv-ouroboros/Scripts/python -m grn_ouroboros.mcp_servidor --http     # 127.0.0.1:8765/mcp
 ```
+
+El corpus `amplio-20261127` es la unión de `v0-agosto` y la consulta
+`pa_tema_amplio` (`grn_etl.db.crear_corpus`, con la lista de PMID).
 
 El paso `juez` necesita correr Ouroboros entre dos pasadas: el agente v0 en el
 servidor o el jurado en Bedrock. Los comandos están en `docs/ouroboros-v0.md`,
@@ -938,8 +1028,9 @@ servidor o el jurado en Bedrock. Los comandos están en `docs/ouroboros-v0.md`,
 | Aristas en `red.tsv` | 8,827 |
 | Oraciones candidatas y aristas, corrida 20 | 37,405 y 10,054 |
 | Oraciones candidatas y aristas, corrida 29 | 56,889 y 13,065 |
-| Pruebas de la raíz | 2,150 OK (127 omitidas) |
-| Recall dirigido (servidor) | 642/1,560 (corrida 4); 689 (corrida 20); 793 (corrida 29) |
+| Oraciones candidatas y aristas, corrida 31 | 108,907 y 17,982 |
+| Pruebas de la raíz | 2,153 OK (127 omitidas) |
+| Recall dirigido (servidor) | 642/1,560 (corrida 4); 689 (corrida 20); 793 (corrida 29); 868 (corrida 31) |
 
 Contraste y muestra ciega en el servidor: `docs/servidor-cierre.md`.
 Ouroboros: `docs/ouroboros-v0.md`. El agente curador (`grn_ouroboros.cli
@@ -947,9 +1038,9 @@ curar`): `docs/agente-curador.md`.
 
 ## 10. Limitaciones y trabajo futuro
 
-- **Recall limitado por el corpus:** el techo es 56.9 % en la corrida 29
-  (46.2 % en la oficial). Casi la mitad de lo que falta cita artículos sin
-  texto completo, y una quinta parte no está en el artículo citado
+- **Recall limitado por el corpus:** el techo es 62.7 % en la corrida 31
+  (56.9 % en la 29 y 46.2 % en la oficial). Con los conteos de la corrida 29,
+  casi la mitad de lo que falta cita artículos sin texto completo, y una quinta parte no está en el artículo citado
   (probablemente en material suplementario). Las tablas explican 6 de cada
   100.
 - **Dirección:** 27 % de inversiones en el bronce. El jurado acierta el 72 %
@@ -967,7 +1058,8 @@ curar`): `docs/agente-curador.md`.
   completo (unos 600 no están en PMC; el servicio abierto de PMC no respondió
   en 108 intentos del último reintento); el contraste cuenta los artículos
   con PDF como «solo resumen»; `n_articulos` sale corto en las aristas con el
-  tope de 200 oraciones.
+  tope de 200 oraciones; una prueba de la descarga por OpenAlex falla con el
+  Python 3.8 del servidor (no toca el contraste).
 - **La capa de nombres solo nombra genes que están en un operón** de la
   exportación de PGD; la anotación completa se pidió a su curador.
 - **La base curada ya se usó varias veces para medir** las mejoras y el
@@ -975,15 +1067,21 @@ curar`): `docs/agente-curador.md`.
   mirarla, pero sus cifras son de desarrollo, no de prueba independiente.
 - **Un solo anotador experto;** acuerdo entre anotadores en curso (50 ítems,
   segunda anotadora).
-- **El agente curador aún sin cifra de prueba:** se mide con la tanda 3;
+- **El agente curador aún sin cifra de prueba,** y sin correr sobre el
+  corpus amplio: se mide con la tanda 3;
   con 100 ítems el margen es de unos ±10 puntos. El jurado de subagentes ya
   tiene la de la tanda 2 (75.0 %), que empata con el v1.
-- **El corpus amplio hará crecer la red** y, sin filtro, bajar su
-  precisión; con lo que queda de presupuesto en la nube no se podrán juzgar
-  todas sus aristas nuevas.
+- **La red del corpus amplio no está juzgada entera:** 2,743 de sus 17,982
+  aristas no tienen veredicto, y de las nuevas que sí se juzgaron el jurado
+  confirma el 16 %: lo nuevo trae más ruido que lo de agosto. La descarga de
+  PDF de la búsqueda amplia no ha terminado y 105 artículos que cita la base
+  siguen sin texto completo.
+- **Al heredar el jurado entre corridas,** 25 aristas cambiaron de nivel
+  entre la 29 y la 31 (probablemente por el tope de 200 oraciones por par;
+  no se comprobó).
 - **Tesis:** el agente curador con revisión humana, clasificador propio
-  entrenado con las oraciones que calificó el jurado, ampliar el corpus a los
-  ~14,500 artículos del tema, material suplementario, ajuste fino del juez
+  entrenado con las oraciones que calificó el jurado, completar el texto del
+  corpus amplio (PDF y biblioteca de la UNAM), material suplementario, ajuste fino del juez
   (LoRA) y sus herramientas, otros organismos.
 
 ## Anexo A. Glosario
@@ -1003,6 +1101,7 @@ curar`): `docs/agente-curador.md`.
 | κ de Cohen | acuerdo entre dos anotadores corregido por azar |
 | Locus tag | identificador del gen en PAO1, p. ej. PA1430 |
 | Agente curador | lector LLM de un artículo entero que propone relaciones citando sus oraciones; exploratorio |
+| Corpus amplio | `amplio-20261127`: el corpus de agosto más la búsqueda amplia del tema en PubMed; la selección no usa la base curada |
 | Capa de nombres | `alias_adicionales.tsv`: nombres de gen que el diccionario no tenía, aparte de `genes_pao1.tsv` |
 | Herencia del jurado | una oración ya juzgada conserva su veredicto en una corrida nueva |
 | Nivel de confianza | alta, media, al revés o sin respaldo, según los votos del jurado en las oraciones de una arista |
@@ -1050,6 +1149,19 @@ curar`): `docs/agente-curador.md`.
   `protocolo-tanda2.md`.
 - **Desviación 4 (29-nov):** el corpus amplio de la búsqueda de PubMed,
   registrado antes de bajar.
+- **Desviación 5 (30-nov):** la lista de PMID que cita la base salió del
+  servidor con autorización del asesor (solo números, fuera del repositorio)
+  para bajar esos artículos; lo que venga de ella se reporta aparte.
+- **Desviación 6 (1-dic):** cómo se congeló el corpus amplio, las corridas 31
+  y 32 y el jurado sobre las aristas nuevas con signo (US$4.57 de un tope de
+  US$4.60), escrito antes de cada paso. Un PDF que solo existía por la lista
+  de la base se apartó de la corrida 31.
+- **Tanda 3, enmiendas 4 a 6 (30-nov),** antes de recibir la anotación: el
+  filtro «4 de 6» se eligió después de ver su tabla en la tanda 1 y sabiendo
+  las cifras de la tanda 2, y quedó declarado así; es la medida principal y
+  los otros tres filtros son secundarios. La retención mínima de esa regla
+  (70 %) es menor que la de las anteriores (80 %): adoptarla le toca al
+  asesor.
 - **El jurado completo de la corrida 29 (30-nov):** al retomarse tras un
   corte, el tope de cada proceso volvió a contar desde cero; el total
   (US$15.08) pasó en 8 centavos el tope escrito. El contraste de las redes de
