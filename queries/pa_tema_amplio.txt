@@ -1,0 +1,1 @@
+"Pseudomonas aeruginosa"[Title/Abstract] AND (regulat*[tiab] OR transcription*[tiab] OR repress*[tiab] OR activat*[tiab] OR "gene expression"[tiab] OR promoter*[tiab] OR regulon*[tiab] OR "quorum sensing"[tiab] OR "two-component"[tiab] OR "sigma factor"[tiab])
