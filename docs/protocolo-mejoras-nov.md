@@ -560,3 +560,39 @@ o `no_relation`.
   traer un verbo de regulación (3 de cada 4 son relación) y los modelos
   pudieron verlas en su preentrenamiento. La prueba del sistema sigue siendo
   la del experto.
+
+**Hecho y medido (7-dic): el paso 4.** El jurado leyó las 1 631 oraciones
+(abstenciones: 10, 33 y 3) por **US$3.37** de los US$4.35. Voto 1 de 3: si
+329, no 1 262, dudoso 40. Guiones en `salidas/fuentes/`
+(`hoja_sin_biobert.py`, `red_sin_filtro.py`); la red nueva, en
+`salidas/flujo/corrida29_sinfiltro` (no pisa la corrida 29).
+
+| De las 1 457 parejas que el filtro dejó fuera | |
+|---|---|
+| Confirmadas por el jurado | **242 (16.6 %)**: 141 alta y 101 media |
+| Al revés | 64 |
+| Sin respaldo | 1 151 |
+| Confirmadas que el BioBERT había clasificado `no_relation` | 153 de 813 |
+| Confirmadas que quedaron bajo el umbral | 89 de 644 |
+
+Contraste en el servidor, una vez (`contraste_derivadas.sh`; el control con
+la corrida 29 derivada reproduce 793 y 369/431):
+
+| Red | Aristas | Dirigido (de 1 560) | Cualquier dirección | Signo cuando lo da |
+|---|---|---|---|---|
+| Corrida 29 | 13 065 | 793 (50.8 %) [48.4, 53.3] | 826 | 369/431 (85.6 %) |
+| **Corrida 29 más las confirmadas nuevas** | 13 307 | **816 (52.3 %)** [49.8, 54.8] | 849 | 362/425 (85.2 %) |
+| Solo lo que confirma el jurado (alta y media) | 3 488 | 638 (40.9 %) [38.5, 43.4] | 659 | 339/399 (85.0 %) |
+| **Solo lo que confirma el jurado, con las nuevas** | 3 730 | **662 (42.4 %)** [40.0, 44.9] | 683 | 332/393 (84.5 %) |
+
+- **Quitar el filtro suma 23 filas de la base** (de 61 posibles) con 242
+  aristas más. Es poco, como se dijo antes de medir, y los intervalos se
+  enciman.
+- **Las nuevas valen lo mismo que el resto de lo confirmado:** de las 242,
+  46 tocan un par de la base (19 %); de las 3 488 confirmadas de la corrida
+  29, 723 (21 %).
+- **El costo es el signo:** 181 de las 242 entran como `regulates` (el
+  BioBERT había dicho `no_relation`), y nueve filas de la base que tenían
+  signo pasan a mixtas. Falta una fuente de signo que no sea el BioBERT; es
+  lo que mide la corrida con los datos de *E. coli*.
+- La confianza alta pasa de 2 516 a 2 657 aristas.
