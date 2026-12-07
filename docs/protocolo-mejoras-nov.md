@@ -596,3 +596,48 @@ la corrida 29 derivada reproduce 793 y 369/431):
   signo pasan a mixtas. Falta una fuente de signo que no sea el BioBERT; es
   lo que mide la corrida con los datos de *E. coli*.
 - La confianza alta pasa de 2 516 a 2 657 aristas.
+
+**Hecho y medido (7-dic): los datos de *E. coli*.** El jurado leyó los 1 562
+ejemplos (1 060 llamadas distintas por juez; abstenciones: 0, 34 y 27) por
+**US$2.39** de los US$4.05. Guiones: `hoja_externo_ecoli.py` y
+`evaluar_externo_ecoli.py`; resultados en `salidas/ouroboros/externo_ecoli/`.
+
+**Una corrección a lo que se esperaba de estos datos.** Sus `no_relation` son
+casi todos de otra naturaleza que los nuestros: la etiqueta es por pareja de
+*menciones*, y nuestra hoja pregunta por pareja de *nombres*. De los 493
+`no_relation`, 473 están en una oración donde los mismos dos nombres también
+tienen una etiqueta de relación (otra mención del mismo gen). Por nombres
+solo quedan 18 grupos sin relación en desarrollo y ninguno en prueba.
+
+- Por eso la regla fijada antes («cualquier otro caso, `no_relation`») da una
+  precisión de «hay relación» de 69.1 % (985/1 425), igual a la tasa base
+  (68.4 %), con 1, 2 o 3 votos y con cada juez: **no mide al jurado.** Se
+  reporta porque así se registró. El F1 macro de cuatro clases (0.59) tampoco
+  se puede comparar con el de los autores.
+- **Estos datos no sirven para bajar los falsos positivos** ni para probar un
+  prompt nuevo contra ellos: casi no traen negativos por nombres. Los usos
+  (2) y (3) de arriba se retiran para ese fin.
+
+**Lo que sí miden** (por grupo de oración y nombres; el análisis por grupo
+se hizo después de ver la tabla por ejemplo, y así se declara):
+
+| | Desarrollo | Prueba |
+|---|---|---|
+| Hay relación: precisión | 789/796 = 99.1 % | 171/171 = 100 % |
+| Hay relación: recall (1 de 3) | 789/865 = 91.2 % | 171/177 = 96.6 % |
+| Signo: lo da | 594/618 = 96.1 % | 142/146 = 97.3 % |
+| **Signo: acierta cuando lo da** | **592/594 = 99.7 %** | **141/142 = 99.3 %** |
+| Decir siempre `activator` (por ejemplo) | 67.9 % | 73.3 % |
+| Dirección contraria a la esperada (por ejemplo) | 6 de 1 297 | 1 de 265 |
+
+- Cuando la etiqueta es `regulator` (hay relación sin efecto claro), el
+  jurado pone signo en 7 de 193: casi no lo inventa.
+- **El signo del jurado es fiable en estas oraciones.** Son de *E. coli*,
+  escogidas por traer un verbo de regulación, sin contexto, y los modelos
+  pudieron verlas: es un techo, no la cifra en *Pseudomonas*.
+- **En la red, el signo del BioBERT y el del jurado discrepan mucho:** de las
+  3 488 aristas confirmadas de la corrida 29, 1 935 tienen los dos signos y
+  coinciden en 1 283 (66 %). De las 1 167 `regulates`, el jurado da signo en
+  362. De las 181 nuevas que entraron sin signo, lo da en 87.
+- **Pendiente, sin medir:** cuál de los dos signos acuerda más con la base.
+  Se registra aquí la regla antes de calcularlo.
