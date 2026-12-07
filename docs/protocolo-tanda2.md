@@ -452,3 +452,28 @@ con el v1 es de 2 puntos de precisión a cambio de 5 de retención, dentro del
 ruido: los dos jurados son equivalentes en este corte. El acuerdo en
 `relacion` con el experto es κ 0.46 (el v1, 0.46 en la tanda 1). Archivo:
 `medicion_corte100/subagentes_v3.json`.
+
+## Enmienda 9 (7-dic-2026): el jurado después del BioBERT, con votos que ya existen
+
+Es anterior a calcularlo. En la sesión del 4-dic el asesor pidió quitar el
+filtro del BioBERT y mandar las candidatas directo a los agentes
+(desviación 7 de `protocolo-mejoras-nov.md`).
+
+- **Lo que ya estaba medido en el corte de 100:** la tanda 2 se sorteó de las
+  oraciones candidatas, y los dos jurados leyeron las 100. Sin filtro,
+  39/100; BioBERT y reglas de la red oficial, 32/67 = 47.8 % y retiene
+  82.0 %; jurado v1, 35/48 = 72.9 % y 89.7 %; subagentes v3, 33/44 = 75.0 % y
+  84.6 %. Las cifras de los jurados son, por lo tanto, sin BioBERT.
+- **Lo que falta:** el jurado después del BioBERT, que es lo que hace la red:
+  acepta el ítem si la red oficial lo retiene **y** el jurado dice `si` con
+  la dirección del bronce. También el «o» (cualquiera de los dos).
+- **Cómo:** `salidas/fuentes/ablacion_biobert.py`, con los votos guardados
+  (`jurado_t2`, `subagentes/t2_corte100`), la red de la corrida 4 y
+  `anotacion_experto_tanda2_corte100.csv`, que no se abre. Ninguna llamada a
+  un modelo. Solo conteos, con su intervalo de Wilson.
+- **Lectura, fijada antes:** es descriptiva. El «y» no puede conservar más de
+  32 de 39. Si su precisión sale mayor que la del jurado solo, se reporta
+  así, con las correctas que cuesta. Con unos 30 a 48 aceptados, una
+  diferencia menor a unos 15 puntos no es concluyente.
+- **Es otro uso de la prueba,** con cifras parciales ya conocidas, y así se
+  reporta. La misma tabla se calcula primero en la tanda 1 (desarrollo).

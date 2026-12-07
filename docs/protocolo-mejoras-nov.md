@@ -468,3 +468,56 @@ queda en unos **US$66.4 de US$67**.
   (probablemente por el tope de 200 oraciones por par; no se comprobó), y 11
   lo ganan porque una oración recién juzgada también las sostiene. No se
   corrigió a mano: `red_juez.tsv` es lo que escribe el paso `juez`.
+
+## Desviación 7 (7-dic-2026): las candidatas van al jurado sin el filtro del BioBERT
+
+Es anterior a calcular o lanzar nada. En la sesión del 4-dic el asesor pidió
+que las oraciones candidatas vayan directo a los agentes, sin el filtro del
+BioBERT; que el prompt lleve ejemplos; que se guarde el motivo de cada
+decisión, y revisar juntos aceptadas y rechazadas. El plan está en
+`docs/plan-sin-biobert.md`. El usuario lo aprobó completo el 7-dic, con
+**US$45 de nube** para este plan (el acumulado pasa de unos US$66.4 a un
+máximo de US$111.4) y el aviso del costo antes de cada corrida.
+
+**Es una instrucción del asesor, no una hipótesis:** no hay criterio de
+adopción. Lo que sigue documenta su efecto.
+
+**Qué decide hoy el BioBERT en la red** (conteos de `predicciones.jsonl` y
+`red.tsv`, sin la base):
+
+| | Corrida 29 | Corrida 31 |
+|---|---|---|
+| Parejas regulador–gen entre las candidatas, sin autorregulación | 14 522 | 19 894 |
+| De ellas, aristas de la red | 13 065 | 17 982 |
+| Nunca llegan al jurado | 1 457 | 1 912 |
+| Oraciones de esas parejas | 1 631 | 2 154 |
+
+**Paso 4, en la corrida 29 (red de agosto, juzgada entera):**
+
+- **Qué se juzga:** todas las oraciones de las 1 457 parejas que no son
+  arista (el BioBERT dijo `no_relation` o quedaron bajo el umbral), sin
+  tope. La autorregulación sigue fuera: es una regla de la red, no del
+  BioBERT, y cambiarla le toca al asesor.
+- **Con qué:** el jurado v1 (los tres jueces, prompt `anotador_v1`, contexto
+  del bronce de la corrida 29, voto 1 de 3), el mismo que juzgó el resto de
+  la red. Topes: US$1.60, 1.00 y 1.75 (**US$4.35**).
+- **El veredicto de cada pareja,** con las reglas de `juez.py`: alta, media,
+  al revés o sin respaldo.
+- **Dirección y signo de las nuevas:** la dirección es la del bronce; una
+  pareja «al revés» no cuenta como confirmada. El signo es la clase del
+  BioBERT cuando no fue `no_relation`; si no, `regulates`. El signo del
+  jurado se guarda como columna y no se usa.
+- **Qué se mide contra la base, una vez, en el servidor:**
+  1. la corrida 29 más las parejas nuevas que el jurado confirma (alta o
+     media), contra 793/1 560;
+  2. la red de solo lo que confirma el jurado (alta y media), sin las nuevas
+     y con ellas. Es el flujo «candidatas → jurado» de punta a punta.
+- **Lo esperable, dicho antes:** poco. Entre la candidata y la arista la red
+  pierde a lo más 61 filas de la base (techo 887, cualquier dirección 826), y
+  una parte son autorregulaciones.
+
+**Lo que no se toca:** la red oficial (corrida 4) y las corridas 29, 31 y 32.
+La red nueva sale en carpeta aparte.
+
+**Pasos 6 y 8** (más oraciones por arista «sin respaldo»; lo mismo en la
+corrida 31): se registran aquí antes de lanzarlos.
