@@ -477,3 +477,28 @@ filtro del BioBERT y mandar las candidatas directo a los agentes
   diferencia menor a unos 15 puntos no es concluyente.
 - **Es otro uso de la prueba,** con cifras parciales ya conocidas, y así se
   reporta. La misma tabla se calcula primero en la tanda 1 (desarrollo).
+
+**Medido el 7-dic, una vez** (`medicion_corte100/ablacion_biobert.json`). El
+guion reproduce las cifras conocidas (32/67, 35/48 y 33/44).
+
+| Filtro (corte de 100, 39 verdaderas) | Correctas / acepta | Precisión | Retiene |
+|---|---|---|---|
+| Red oficial (BioBERT y reglas) | 32/67 | 47.8 % [36.2, 59.5] | 82.0 % |
+| Jurado v1 solo | 35/48 | 72.9 % [59.0, 83.4] | 89.7 % |
+| **Red y jurado v1** | 28/37 | 75.7 % [59.9, 86.6] | 71.8 % |
+| Subagentes v3 solo | 33/44 | 75.0 % [60.6, 85.4] | 84.6 % |
+| **Red y subagentes v3** | 27/36 | 75.0 % [58.9, 86.2] | 69.2 % |
+| Red o jurado v1 | 39/78 | 50.0 % | 100 % |
+
+- **Pasar antes por el BioBERT no compra precisión** (75.7 % contra 72.9 %;
+  75.0 % contra 75.0 %: dentro del ruido) **y cuesta 7 y 6 de las 39
+  correctas.**
+- De lo que el jurado v1 acepta y la red no retiene (11 ítems), 7 son
+  correctas: son justo las 7 verdaderas que la red deja fuera.
+- **En la tanda 1 (desarrollo) pasa lo mismo:** jurado v1 solo 88/94 =
+  93.6 % y retiene 83.8 %; red y jurado 73/79 = 92.4 % y retiene 69.5 %. Las
+  15 que el jurado acepta y la red no son todas correctas
+  (`salidas/ouroboros/ablacion_biobert_t1.json`).
+- Lectura: el resultado respalda quitar el filtro. Con 37 a 48 aceptados no
+  se distinguen diferencias de precisión menores a unos 15 puntos; la de
+  retención es por construcción (el «y» no puede conservar más que la red).

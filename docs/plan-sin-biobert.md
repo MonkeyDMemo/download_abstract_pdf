@@ -11,7 +11,7 @@ servicio social: 29-dic.
 
 | # | Petición | Estado hoy |
 |---|---|---|
-| A1 | Revisar por qué «solo cuerpo» tiene más relaciones que «resumen y cuerpo» (lámina 6) | Las tres filas son una partición (`grn_verificacion/fuentes.py`, `_clase`): «resumen y cuerpo» es «en los dos». Falta contar cuánto mueve el colapso de oraciones idénticas (`etapa2/red.py`) y confirmar la unidad de «en la base curada» |
+| A1 | Revisar por qué «solo cuerpo» tiene más relaciones que «resumen y cuerpo» (lámina 6) | Resuelto (7-dic). Las tres filas son una partición (`grn_verificacion/fuentes.py`, `_clase`): «resumen y cuerpo» es «en los dos». Con evidencia en el cuerpo: 9,533; en el resumen: 2,334; total 10,054. El colapso de oraciones idénticas y el tope no mueven ninguna arista de clase (la partición antes y después es la misma). «En la base curada» (1,280) cuenta aristas de la red cuyo par está en la base; el 689 de entonces cuenta filas de la base |
 | A2 | Mandar las candidatas directo a los agentes, sin el filtro del BioBERT | En la muestra del experto ya está medido (sección 2). En la red falta hacerlo (sección 3) |
 | A3 | Mejorar el prompt con ejemplos | Por hacer; ver el límite en la sección 5 |
 | A4 | Guardar por qué decide el agente | Ya se guarda (`veredictos.jsonl`: `motivo` y `fragmento` en más del 98 % de los veredictos). No llega a `red_evidencias_juez.tsv` ni al visor |
@@ -29,12 +29,14 @@ jurado leyó las 100, no las 67 que acepta el BioBERT.
 | Candidatas → BioBERT y reglas de la red | 67 | 32 | 47.8 % | 82.0 % |
 | Candidatas → jurado de 3 modelos (sin BioBERT) | 48 | 35 | 72.9 % | 89.7 % |
 | Candidatas → jurado de agentes (sin BioBERT) | 44 | 33 | 75.0 % | 84.6 % |
-| Candidatas → BioBERT → jurado (lo que hace la red hoy) | ? | a lo más 32 | **sin medir** | a lo más 82.0 % |
+| Candidatas → BioBERT → jurado de 3 modelos (lo que hace la red hoy) | 37 | 28 | 75.7 % | 71.8 % |
+| Candidatas → BioBERT → jurado de agentes | 36 | 27 | 75.0 % | 69.2 % |
 
-- Sin BioBERT el jurado conserva 35 de 39; pasando antes por el BioBERT no
-  puede conservar más de 32.
-- La última fila se calcula con los votos que ya existen (US$0), después de
-  registrar la enmienda. Puede salir con más precisión que el jurado solo.
+- **Medido el 7-dic (enmienda 9):** pasar antes por el BioBERT no compra
+  precisión (75.7 % contra 72.9 %, dentro del ruido) y cuesta 7 de las 39
+  correctas. De las 11 que el jurado acepta y la red no, 7 son correctas.
+- En la tanda 1 (desarrollo) pasa lo mismo: 88/94 solo, 73/79 con el
+  BioBERT antes; las 15 que se pierden son todas correctas.
 
 ## 3. Lo que el BioBERT decide en la red
 
