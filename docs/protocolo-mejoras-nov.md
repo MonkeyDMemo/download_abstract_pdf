@@ -641,3 +641,21 @@ se hizo después de ver la tabla por ejemplo, y así se declara):
   362. De las 181 nuevas que entraron sin signo, lo da en 87.
 - **Pendiente, sin medir:** cuál de los dos signos acuerda más con la base.
   Se registra aquí la regla antes de calcularlo.
+
+**El signo contra la base (7-dic, antes de calcularlo).** Sobre la red de
+solo lo que confirma el jurado, con las nuevas (3 730 aristas; con el signo
+del BioBERT: acuerda en 332/393 = 84.5 % cuando da signo y en 332/625 =
+53.1 % contando la abstención; decir siempre `activates`, 459/625 = 73.4 %).
+Tres reglas, sin variantes, cambiando solo la columna `signo`:
+
+1. **Solo el jurado:** `+` es `activates`, `-` es `represses`; si el jurado
+   no da signo, `regulates`.
+2. **El jurado y, si no da, el BioBERT.**
+3. **El BioBERT y, si dice `regulates`, el jurado** (la regla B2 de la
+   desviación 2, ahora en esta red).
+
+El signo del jurado en una arista es el de `juez.py`: la mayoría de `+` y
+`-` entre las oraciones que la confirman. Se mide una vez en el servidor y se
+reportan las dos cifras de cada regla junto a la línea base. **Es
+descriptivo:** qué signo lleva la red lo decide el asesor. La base ya se usó
+varias veces; estas son tres comparaciones más sobre las mismas filas.
