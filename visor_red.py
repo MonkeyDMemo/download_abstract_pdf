@@ -7,7 +7,9 @@ Se busca un gen (símbolo o locus) y se ven sus reguladores y sus blancos.
 Cada arista trae su signo, cuántos artículos la sostienen y sus oraciones,
 con el regulador y el blanco resaltados y el enlace a PubMed. Si el flujo ya
 corrió el paso `juez`, cada arista y cada oración traen el veredicto del
-agente (Ouroboros), que marca y no filtra.
+agente (Ouroboros), que marca y no filtra. Si además está
+`red_evidencias_motivos.tsv` (`grn_verificacion.motivos`), cada oración
+juzgada trae el voto y el motivo de cada juez.
 
 Lee `red.tsv` o, si existe, `red_juez.tsv`, y sus evidencias. Todo va dentro
 del archivo: no carga nada de internet y se abre con doble clic. Para que no
@@ -53,6 +55,15 @@ def datos_de_carpeta(carpeta, max_oraciones=MAX_ORACIONES):
                                  else "red.tsv"))
     evidencias = _leer_tsv(os.path.join(
         carpeta, "red_evidencias_juez.tsv" if juez else "red_evidencias.tsv"))
+    motivos = {}
+    ruta_motivos = os.path.join(carpeta, "red_evidencias_motivos.tsv")
+    con_motivos = juez and os.path.isfile(ruta_motivos)
+    if con_motivos:
+        for m in _leer_tsv(ruta_motivos):
+            motivos.setdefault(
+                (m["tf"], m["blanco"], m.get("id_par", "")), []).append(
+                    [m.get("juez", ""), m.get("voto", ""),
+                     m.get("signo", ""), m.get("motivo", "")])
     por_arista = {}
     for ev in evidencias:
         por_arista.setdefault((ev["tf"], ev["blanco"]), []).append(ev)
@@ -74,6 +85,8 @@ def datos_de_carpeta(carpeta, max_oraciones=MAX_ORACIONES):
             [[e.get("pmid", ""), e.get("seccion", ""), e.get("oracion", ""),
               round(_flotante(e.get("probabilidad")), 3),
               e.get("veredicto_agente", "") if juez else ""]
+             + ([motivos.get((a["tf"], a["blanco"], e.get("id_par", "")),
+                             [])] if con_motivos else [])
              for e in evs[:max_oraciones]],
             a.get("nivel", "") if juez else "",
             SIGNOS.get({"+": "activates", "-": "represses"}.get(
@@ -146,6 +159,8 @@ select { padding:8px 10px; border-radius:var(--radio); border:1px solid var(--bo
 .ev .meta { color:var(--tenue); font-size:12px; margin-bottom:3px; display:flex; gap:8px;
   flex-wrap:wrap; align-items:center; }
 .ev a { color:var(--acento); }
+.porque { margin-top:5px; font-size:12.5px; color:var(--tenue); }
+.porque summary { cursor:pointer; } .porque div { margin:3px 0 0 14px; }
 mark { background:rgba(145,132,217,.28); color:var(--texto); border-radius:3px; padding:0 2px; }
 mark.b { background:rgba(125,219,164,.22); }
 .nota { color:var(--tenue); font-size:12.5px; margin-top:18px; }
@@ -235,6 +250,13 @@ function resaltar(oracion, tf, blanco) {
   return html;
 }
 
+function porque(ms) {
+  if (!ms || !ms.length) return "";
+  const VOTO = {"si": "sí", "no": "no", "dudoso": "dudoso", "abstiene": "se abstiene"};
+  return `<details class="porque"><summary>Por qué (${ms.length} ${ms.length === 1 ? "juez" : "jueces"})</summary>` +
+    ms.map(m => `<div><b>${esc(m[0])}</b>: ${VOTO[m[1]] || esc(m[1])}${m[2] && m[2] !== "?" ? " (" + esc(m[2]) + ")" : ""}` +
+      `${m[3] ? ". " + esc(m[3]) : ""}</div>`).join("") + `</details>`;
+}
 function coincide(a, q) {
   if (!q) return true;
   return a[0].toLowerCase() === q || a[1].toLowerCase() === q ||
@@ -260,7 +282,7 @@ function pintar() {
         <a href="https://pubmed.ncbi.nlm.nih.gov/${esc(e[0])}/" target="_blank" rel="noopener">PMID ${esc(e[0])}</a>
         <span>${esc(e[1] || "")}</span><span>BioBERT ${e[3]}</span>
         ${e[4] ? `<span class="chip v-${e[4]}">agente: ${e[4]}</span>` : ""}</div>
-        ${resaltar(e[2], a[0], a[1])}</div>`).join("");
+        ${resaltar(e[2], a[0], a[1])}${porque(e[5])}</div>`).join("");
     const resto = a[4] > a[7].length ? `<div class="ev meta">… y ${a[4] - a[7].length} oraciones más.</div>` : "";
     return `<div class="arista"><div class="cab" data-i="${i}">
       <span class="par">${esc(a[0])}<span class="flecha">→</span>${esc(a[1])}</span>

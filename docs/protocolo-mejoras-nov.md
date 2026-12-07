@@ -659,3 +659,38 @@ El signo del jurado en una arista es el de `juez.py`: la mayoría de `+` y
 reportan las dos cifras de cada regla junto a la línea base. **Es
 descriptivo:** qué signo lleva la red lo decide el asesor. La base ya se usó
 varias veces; estas son tres comparaciones más sobre las mismas filas.
+
+**Medido (7-dic): el signo contra la base.** Una vez, en el servidor, sobre
+las 3 730 aristas confirmadas (662 filas dirigidas; 625 con signo en la
+base).
+
+| Signo de la red | Acuerda cuando da signo | Contando la abstención | Signos equivocados |
+|---|---|---|---|
+| BioBERT (como está) | 332/393 = 84.5 % [80.6, 87.7] | 332/625 = 53.1 % | 61 |
+| **Solo el jurado** | **384/412 = 93.2 %** [90.3, 95.3] | 384/625 = 61.4 % | 28 |
+| **Jurado y, si no da, BioBERT** | 443/490 = 90.4 % [87.5, 92.7] | **443/625 = 70.9 %** | 47 |
+| BioBERT y, si dice `regulates`, jurado | 415/487 = 85.2 % [81.8, 88.1] | 415/625 = 66.4 % | 72 |
+| Decir siempre `activates` | — | 459/625 = 73.4 % [69.8, 76.8] | |
+
+- **El signo del jurado acuerda más con la base que el del BioBERT**
+  (93.2 % contra 84.5 %; los intervalos no se enciman), lo da en más filas
+  (412 contra 393) y se equivoca en menos de la mitad (28 contra 61).
+- Con el BioBERT de respaldo cubre 490 de 625 con 90.4 %. Ninguna regla
+  supera todavía a decir siempre `activates` cuando se cuenta la abstención;
+  la de jurado y BioBERT queda dentro de su intervalo.
+- Coincide con lo medido en *E. coli* y con la discrepancia de 34 % entre
+  los dos signos en la red. Qué signo lleva la red lo decide el asesor.
+
+**Hecho (7-dic): el motivo de cada juez y la hoja para el asesor.**
+
+- `grn_verificacion/motivos.py` escribe `red_evidencias_motivos.tsv`: una
+  fila por oración juzgada y juez, con su voto, su motivo y el fragmento que
+  cita. En la corrida 29: las 19 156 oraciones juzgadas, las tres con el
+  motivo de los tres jueces (y 1 770 con el del jurado de agentes).
+- `visor_red.py` lo enseña bajo cada oración («Por qué») cuando el archivo
+  existe; sin él, el visor no cambia.
+- La hoja para la revisión conjunta: 60 relaciones sorteadas con semilla
+  20261211 (15 de confianza alta, 15 de media, 15 sin respaldo, 5 al revés y
+  10 nuevas), con la oración, el veredicto y el motivo de cada juez; ninguna
+  oración de las tandas 1, 2 y 3. No es ciega: lo que se anote es material
+  de desarrollo.

@@ -12,11 +12,11 @@ servicio social: 29-dic.
 | # | Petición | Estado hoy |
 |---|---|---|
 | A1 | Revisar por qué «solo cuerpo» tiene más relaciones que «resumen y cuerpo» (lámina 6) | Resuelto (7-dic). Las tres filas son una partición (`grn_verificacion/fuentes.py`, `_clase`): «resumen y cuerpo» es «en los dos». Con evidencia en el cuerpo: 9,533; en el resumen: 2,334; total 10,054. El colapso de oraciones idénticas y el tope no mueven ninguna arista de clase (la partición antes y después es la misma). «En la base curada» (1,280) cuenta aristas de la red cuyo par está en la base; el 689 de entonces cuenta filas de la base |
-| A2 | Mandar las candidatas directo a los agentes, sin el filtro del BioBERT | En la muestra del experto ya está medido (sección 2). En la red falta hacerlo (sección 3) |
+| A2 | Mandar las candidatas directo a los agentes, sin el filtro del BioBERT | Medido (7-dic). Muestra del experto: sección 2. Red de agosto: 242 parejas más confirmadas, 793 → 816 de 1,560 (US$3.37). Signo: el del jurado acuerda 93.2 % con la base; el del BioBERT, 84.5 % |
 | A3 | Mejorar el prompt con ejemplos | Por hacer; ver el límite en la sección 5 |
-| A4 | Guardar por qué decide el agente | Ya se guarda (`veredictos.jsonl`: `motivo` y `fragmento` en más del 98 % de los veredictos). No llega a `red_evidencias_juez.tsv` ni al visor |
-| A5 | Revisar juntos aceptadas y rechazadas, y devolverle los patrones al prompt | Falta la hoja para esa revisión |
-| A6 | Leer el artículo del grupo de la UNAM (Romero-Vilchis et al., 2026, doi 10.3389/frai.2026.1788196) | Por leer completo |
+| A4 | Guardar por qué decide el agente | Hecho (7-dic): `grn_verificacion.motivos` escribe `red_evidencias_motivos.tsv` y el visor lo enseña bajo cada oración |
+| A5 | Revisar juntos aceptadas y rechazadas, y devolverle los patrones al prompt | Hoja lista (7-dic): 60 relaciones con el motivo de cada juez; falta la sesión |
+| A6 | Leer el artículo del grupo de la UNAM (Romero-Vilchis et al., 2026, doi 10.3389/frai.2026.1788196) | Leído (7-dic). Sus datos son los del BioBERT heredado; sirvieron para medir el signo del jurado (99 % cuando lo da), no para los falsos positivos |
 
 ## 2. Lo que ya está medido (corte de 100 de la tanda 2, experto a ciegas)
 
