@@ -521,3 +521,42 @@ La red nueva sale en carpeta aparte.
 
 **Pasos 6 y 8** (más oraciones por arista «sin respaldo»; lo mismo en la
 corrida 31): se registran aquí antes de lanzarlos.
+
+**Datos externos de *E. coli* para medir el signo del jurado y afinar el
+prompt (7-dic, antes de lanzarlo).** El asesor pidió revisar el artículo de
+Romero-Vilchis et al. (2026, doi 10.3389/frai.2026.1788196). Sus datos son
+públicos (github.com/laigen-unam/GPT-trn-reconstruction, GPL-3.0; quedan
+fuera de este repositorio): las 1 562 oraciones de *E. coli* de Varela-Vega
+et al. (2024), etiquetadas a mano como `activator`, `repressor`, `regulator`
+o `no_relation`.
+
+- **Son las oraciones con las que se entrenó el BioBERT heredado** (mismas
+  1 562 filas y reparto de clases, `docs/ficha-modelo-bert.md`): 299 de los
+  313 ejemplos de prueba de los autores están en `entity_marked_train.jsonl`.
+  El BioBERT acierta ahí 97.4 % (310 ejemplos, F1 macro 0.976): es memoria,
+  no una medida. El jurado no se entrenó con ellas.
+- **La partición de los autores es por ejemplo:** 215 de sus 313 ejemplos de
+  prueba comparten oración con uno de entrenamiento. Aquí se parte por
+  artículo, antes de ver nada: `prueba` si sha256(pmid) % 5 == 0 (265
+  ejemplos de 20 artículos); el resto, `desarrollo` (1 297 de 99 artículos,
+  con los 12 sin PMID).
+- **Qué se corre:** el jurado v1 (tres jueces, prompt `anotador_v1`, voto 1
+  de 3) sobre los 1 562 ejemplos, **sin contexto** (no hay bronce de estos
+  artículos). Topes: US$1.50, 0.90 y 1.65 (**US$4.05**).
+- **Cómo se compara con la etiqueta, fijado antes:** el jurado dice
+  `activator`, `repressor` o `regulator` si acepta (`si`) con la dirección
+  regulador → regulado y signo `+`, `-` o `?`; en cualquier otro caso
+  (`no`, `dudoso`, abstención o dirección contraria), `no_relation`.
+- **Qué se reporta, por parte:** precisión y recall de «hay relación»; el
+  acierto del signo cuando la etiqueta es `activator` o `repressor` y el
+  jurado acepta, con cuántas veces no da signo; el F1 macro de las cuatro
+  clases, solo como referencia frente a las cifras de los autores, que no
+  son comparables (su partición repite oraciones).
+- **Para qué:** (1) decidir si el signo del jurado puede sustituir al del
+  BioBERT; (2) los errores de `desarrollo` se leen y de ahí salen los
+  ejemplos del prompt nuevo; (3) `prueba` no se lee ítem por ítem: ahí se
+  mide una vez el prompt nuevo contra el v1.
+- **Lo que no es:** una medida en *Pseudomonas*. Son oraciones escogidas por
+  traer un verbo de regulación (3 de cada 4 son relación) y los modelos
+  pudieron verlas en su preentrenamiento. La prueba del sistema sigue siendo
+  la del experto.
