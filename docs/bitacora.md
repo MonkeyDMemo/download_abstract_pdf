@@ -4225,3 +4225,106 @@ nuevas y ninguna perdida. La 32 (B), aparte: 870 (55.8 %). Todo en la laptop,
 sin nube; la laptop se reinició sola a media corrida y se retomó de la caché.
 La descarga de PDF de la búsqueda amplia quedó en 4 452 de 11 241 y sigue
 pendiente; las 4 917 aristas nuevas no tienen veredicto del jurado.
+
+## 14-dic-2026: qué texto nos falta y por qué; plan al 8 de enero
+
+La reunión del 11-dic salió bien y dejó cinco encargos: ser más visuales,
+mostrar el flujo animado, construir la página web, mejorar el desempeño y
+aplicarlo a otra bacteria. Hay hasta el 8-ene-2027. El plan está en
+`docs/plan-enero.md`, **como borrador sin aprobar**: nada de lo que cuesta
+nube se lanzó. Este día se fue en una sola pregunta: de dónde puede salir más
+texto.
+
+**La partición del corpus amplio** (`amplio-20261127`, 14 637 artículos; cada
+uno en una sola fila; si tiene copia en OpenAlex y además está en PMC, cuenta
+como OpenAlex):
+
+| Dónde está el texto | Artículos | Estado |
+|---|---|---|
+| XML de PMC | 5 639 | lo tenemos |
+| PDF abierto (Europe PMC 647, Unpaywall 299) | 946 | lo tenemos |
+| OpenAlex, ya registrado | 275 | lo tenemos |
+| OpenAlex, por bajar | 1 409 | 193 bajados, sin registrar |
+| Libre para leer en PMC | 1 236 | 4 por el servicio nuevo; 1 232 solo a mano o con permiso |
+| Libre en la editorial (estimado) | 274 | a mano |
+| Sin copia abierta localizada | 4 858 | suscripción o permiso |
+
+Con texto completo: 6 860 (46.9 %). «Libre en la editorial» es una regla, no
+una comprobación: artículos de la Microbiology Society con más de 36 meses.
+
+**Lo que se hizo.**
+
+1. *OpenAlex sobre el corpus amplio.* `grn_etl.openalex bajar` solo se había
+   corrido para `v0-agosto` y `nuevos-20261104`. De los 7 777 sin texto
+   completo, 1 409 tienen copia (1 287 la versión publicada). Guion nuevo,
+   fuera del repositorio: `salidas/fuentes/openalex_amplio.py` (`--cuenta`,
+   `--revisar`, candado para una sola corrida a la vez, mensajes `ALTO [E1…E7]`).
+   Bajados 193 (636 MB) con las dos llaves del usuario; convertidos con
+   `grn_pdf`, 188 pasan `es_el_articulo`. No se registró nada en la base.
+   Nota: la página de precios de OpenAlex dice que el dólar gratuito diario es
+   uno por persona u organización; la vía sin esa duda es el prepago (unos
+   US$14 por los 1 409).
+2. *El servicio de PMC que daba los PDF ya no existe.* PMC retiró el «OA Web
+   Service» la semana del 24-ago-2026 y `grn_etl/pubmed.py` (`OA_SERVICE`) lo
+   sigue llamando: responde 404 y la descarga lo anota como error. Los 1 872
+   errores de la última pasada (3-dic) son eso; reintentar no los arregla.
+   El reemplazo es el PMC Cloud Service (`pmc-oa-opendata`, por HTTPS y sin
+   cuenta). **El código no se tocó.**
+3. *Libres para leer no es lo mismo que bajables.* 1 820 de los 7 777 están
+   en PMC, pero PMC no da su XML («The publisher of this article does not
+   allow downloading of the full text in XML form») y solo 15 están en el
+   servicio nuevo. PMC permite la descarga por programa solo con sus servicios
+   (Cloud Service, OAI-PMH, E-utilities, BioC). Son sobre todo de ASM:
+   *J Bacteriol* 490, *Infect Immun* 258, *Antimicrob Agents Chemother* 185,
+   *Appl Environ Microbiol* 142; *PNAS* 128, *J Biol Chem* 61. De esos 1 820,
+   584 tienen copia en OpenAlex.
+4. *Los pendientes que cita la base* (105, lista del 30-nov): 14 tienen copia
+   en OpenAlex; 37 son libres y se bajan a mano (23 de la Microbiology
+   Society, 14 de ASM en PMC); el resto pide suscripción. El usuario bajó 3 a
+   mano. La lista con DOI está fuera del repositorio.
+5. *Qué da un PDF.* Tres artículos de la base pasados por el extractor de
+   candidatas en local, sin registrar. En dos de ASM (1999 y 2000) las
+   candidatas suben de 4 a 48 y de 5 a 30. En el tercero (2018) no sale nada
+   útil ni con el PDF: los nombres con que los autores bautizan a sus
+   reguladores no están en el diccionario. Agregándolos a mano, las candidatas
+   con regulador pasan de 3 a 19.
+6. *Tablas.* Muestra de 600 XML de PMC (semilla 20261214): 58 % trae al menos
+   una tabla (853 tablas; solo 3 artículos las traen como imagen). Hoy se
+   guarda el pie y se descarta el cuerpo. Muestra de 600 PDF: los 600 tienen
+   capa de texto.
+7. *Para la reunión siguiente:* animación del flujo (`Pipeline_animado_v0.html`)
+   y diagrama de la partición (`Sankey_documentos.html`), fuera del repositorio.
+
+**Lo que se descartó y por qué.**
+
+- *Sci-Hub:* no es una fuente que se pueda declarar en la memoria ni en un
+  repositorio público.
+- *Automatizar la descarga con la clave de BIDI-UNAM:* sus términos de uso
+  prohíben la «descarga masiva y/o sistemática de documentos», con suspensión
+  de la clave. A mano y para los artículos de la base, sí.
+- *OCR (Unlimited-OCR):* los PDF ya traen texto. Serviría solo si los de
+  biblioteca llegan escaneados.
+- *Leer las páginas de las editoriales con un programa:* los sitios de ASM y
+  de la Microbiology Society lo rechazan (403 y verificación de Cloudflare).
+
+**Conclusiones.**
+
+1. Lo que falta no es un problema de lectura sino de acceso: 4 858 artículos
+   sin copia abierta y 1 506 libres para leer que no se pueden bajar con un
+   programa.
+2. Hay texto que se puede sumar sin pagar suscripción: 1 409 de OpenAlex y 37
+   de los que cita la base.
+3. Conseguir el PDF no basta cuando el artículo usa nombres de gen que el
+   diccionario no tiene. Es un caso; falta contar cuántas filas de la base
+   están así (D12).
+4. Unpaywall no ve todo lo libre: marca como cerrados artículos que la
+   editorial ya liberó.
+
+**Queda abierto.**
+
+- Aprobar el plan y el presupuesto de nube (US$35 dentro del tope, o US$46).
+- Terminar la descarga de OpenAlex (faltan 1 216), convertir y registrar.
+- Para el doctor: si las oraciones de artículos libres para leer pero sin
+  licencia abierta pueden ir al jurado en la nube; si se pide a ASM permiso de
+  minería de texto; qué de la página web puede ser público.
+- Cambiar la descarga de PMC al servicio nuevo (D10).
