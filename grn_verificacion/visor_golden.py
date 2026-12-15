@@ -430,6 +430,9 @@ PLANTILLA = r"""<!DOCTYPE html>
   <h2>Qué se dibuja</h2>
   <div id="filtros"></div>
   <p class="sub" style="margin-top:6px">Los números son filas de la base; aquí sí entra el estrato BioBERT.</p>
+  <h2>Signo</h2>
+  <div id="signos"></div>
+  <p class="sub" style="margin-top:6px">En las relaciones de la base, el signo que anotó la base; en las nuevas, el de la red. Aquí se cuentan relaciones.</p>
   <h2>Buscar un gen</h2>
   <input type="search" id="buscar" placeholder="lasR, PA1430…" autocomplete="off" aria-label="Buscar un gen por nombre o locus">
   <div id="hallados"></div>
@@ -508,18 +511,43 @@ PLANTILLA = r"""<!DOCTYPE html>
     visible[f[0]] = f[3];
     var l = document.createElement("label"); l.className = "f";
     var c = document.createElement("input"); c.type = "checkbox"; c.checked = f[3];
-    c.addEventListener("change", function () {
-      visible[f[0]] = c.checked; grados();
-      if (elegido !== null) { ego = armarEgo(elegido); mostrar(elegido); }
-      pintar();
-    });
+    c.addEventListener("change", function () { visible[f[0]] = c.checked; alCambiar(); });
     var i = document.createElement("i"); i.style.background = f[2];
     var s = document.createElement("span"); s.textContent = f[1];
     var e = document.createElement("em"); e.textContent = fmt(cuenta[f[0]] || 0);
     l.appendChild(c); l.appendChild(i); l.appendChild(s); l.appendChild(e); cajaF.appendChild(l);
   });
   var ORDEN = {}; F.forEach(function (f, k) { ORDEN[f[0]] = k; });
-  function seVe(r) { return !!visible[clave(r)]; }
+  // Signo: el de la base en sus relaciones y el de la red en las nuevas. Una relación de la
+  // base con filas «+» y filas «−» se ve con cualquiera de los dos.
+  var SIGNOS = [["+", "Activa (+)"], ["-", "Reprime (\u2212)"], ["o", "Sin signo u otro"]];
+  var signoVisible = {}, cuentaSigno = {};
+  R.forEach(function (r) {
+    var partes = r.tipo === "n" ? [r.sig === "activates" ? "+" : r.sig === "represses" ? "-" : "o"] :
+      (r.sig || "?").split("/").map(function (x) { return x === "+" || x === "-" ? x : "o"; });
+    r.cs = partes.filter(function (x, k) { return partes.indexOf(x) === k; });
+    r.cs.forEach(function (x) { cuentaSigno[x] = (cuentaSigno[x] || 0) + 1; });
+  });
+  var cajaS = document.getElementById("signos");
+  SIGNOS.forEach(function (g) {
+    signoVisible[g[0]] = true;
+    var l = document.createElement("label"); l.className = "f";
+    var c = document.createElement("input"); c.type = "checkbox"; c.checked = true;
+    c.addEventListener("change", function () { signoVisible[g[0]] = c.checked; alCambiar(); });
+    var t = document.createElement("span"); t.textContent = g[1];
+    var e = document.createElement("em"); e.textContent = fmt(cuentaSigno[g[0]] || 0);
+    l.appendChild(c); l.appendChild(t); l.appendChild(e); cajaS.appendChild(l);
+  });
+  function alCambiar() {
+    grados();
+    if (elegido !== null) { ego = armarEgo(elegido); mostrar(elegido); ajustar(); }
+    pintar();
+  }
+  function seVe(r) {
+    if (!visible[clave(r)]) return false;
+    for (var k = 0; k < r.cs.length; k++) if (signoVisible[r.cs[k]]) return true;
+    return false;
+  }
   function grados() {
     N.forEach(function (n) { n.g = 0; });
     R.forEach(function (r) { if (seVe(r)) { N[r.s].g++; N[r.t].g++; } });
@@ -644,7 +672,7 @@ PLANTILLA = r"""<!DOCTYPE html>
       x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]);
     });
     if (!hay) { cam = { k: 1, x: ancho / 2, y: alto / 2 }; return; }
-    var m = ego ? 110 : 40;
+    var m = Math.min(ego ? 110 : 40, ancho * 0.16, alto * 0.16);
     cam.k = Math.min((ancho - 2 * m) / Math.max(x1 - x0, 1), (alto - 2 * m) / Math.max(y1 - y0, 1), 2.2);
     cam.x = ancho / 2 - cam.k * (x0 + x1) / 2; cam.y = alto / 2 - cam.k * (y0 + y1) / 2;
   }

@@ -4502,7 +4502,8 @@ datos sintéticos (`test_visor_golden.py`).
   coinciden en una oración candidata) y fuera de alcance. Encima, las
   relaciones de la red que la base no registra, de confianza alta (con
   `--niveles` se agregan otros). Las filas por homología y las del artículo
-  excluido se pueden encender. Dos cifras arriba: «reproduce» (recuperadas
+  excluido se pueden encender. Hay un filtro por signo (activa, reprime, sin
+  signo): el de la base en sus relaciones y el de la red en las nuevas. Dos cifras arriba: «reproduce» (recuperadas
   de las exigibles sin el estrato BioBERT) y «añade».
 - **Cómo se lee.** El mapa completo es una maraña, como se esperaba; lo útil
   es elegir un regulador (lista ordenada por filas de la base, con su barra
