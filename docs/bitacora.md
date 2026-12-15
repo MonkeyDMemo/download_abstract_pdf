@@ -4350,3 +4350,100 @@ ni OAI-PMH, ni BioC, ni Europe PMC dan el texto.
 `bajar_corpus` se detiene con la cabecera `X-RateLimit-Remaining-USD`, que
 solo cuenta el dólar del día; el prepago viene en
 `X-RateLimit-Prepaid-Remaining-USD`.
+
+## 14-dic-2026 (noche): los artículos que cita la base, por DOI
+
+La pregunta: si los 37 pendientes libres que cita la base (punto 4 de la
+sección anterior) se pueden bajar con un programa a partir del DOI. La
+respuesta corta: los de ASM sí, con una condición; los de la Microbiology
+Society no.
+
+**Lo que se encontró.**
+
+1. *ASM da permiso de bajar por programa.* Registra en Crossref, en cada
+   artículo, una licencia (`journals.asm.org/non-commercial-tdm-license`) y
+   una liga marcada «text-mining». La licencia concede minería de texto no
+   comercial a investigadores de instituciones suscriptoras (bajar, extraer e
+   indexar) y recomienda no pasar de una petición cada 6 segundos. La
+   licencia de sitio (`journals.asm.org/site-license`) incluye el uso con
+   herramientas de IA para investigación no comercial. **Sin confirmar:** que
+   la UNAM esté suscrita. Desde una red doméstica el sitio responde 403.
+2. *La Microbiology Society no.* Ninguno de sus artículos de la lista trae
+   licencia ni liga de minería en Crossref, y sus términos de uso
+   (`microbiologyresearch.org/terms-conditions`) dicen: «Systematic or
+   programmatic downloading (e.g. the use of automated robots […]) is
+   forbidden». Unpaywall, OpenAlex y Europe PMC no tienen copia; uno tenía
+   copia en Zenodo con licencia CC-BY. La regla de los 36 meses se comprobó en
+   un caso: un artículo de 2000 abierto en pantalla dice «Free».
+3. *Los pendientes de la base, por vía* (104 de los 105 tienen DOI; consulta
+   a Crossref, sin bajar nada): 11 con la licencia de ASM; 23 de Wiley y 20 de
+   Elsevier, que tienen vía de minería propia con token; 49 sin licencia de
+   minería declarada; 1 con licencia pero sin liga.
+
+**Lo que se hizo** (guiones en `salidas/fuentes/`, fuera del repositorio).
+
+- `bajar_por_doi.py`, solo biblioteca estándar: para cada DOI consulta
+  Crossref y baja el PDF solo si la editorial declaró ahí una licencia de la
+  lista y una liga de minería; lo demás lo reporta como «a mano». Espera 6
+  segundos entre artículos y se detiene al primer 401, 403 o 429. Con
+  `--revisar` no baja nada. Probado: `--revisar` con las dos listas, y un
+  intento real desde una red doméstica, que recibió 403 y se detuvo. **No se
+  ha corrido desde la red de la UNAM.**
+- `acomodar_pdf.py`: reconoce cada PDF bajado, por el DOI impreso o por el
+  título completo, y lo copia a `PDF_base_manual\<pmid>.pdf`. No escribe en la
+  base. Los PDF de antes de 2005 imprimen el DOI con raya y el título con
+  letras ligadas; se normalizan antes de comparar.
+- Una página con una liga por artículo (`Bajar_a_mano.html`) y la lista con
+  DOI y estado (`Pendientes_gratis_a_mano.csv`), fuera del repositorio.
+
+**Cómo llegaron los PDF.** De los 37, 6 ya los teníamos (4 por OpenAlex, 2
+por otra descarga). De los otros 31 hay 30 en `PDF_base_manual\`:
+
+| Vía | PDF |
+|---|---|
+| A mano, con el navegador | 3 |
+| Copia abierta en Zenodo (CC-BY) | 1 |
+| Guion del usuario, artículos de ASM | 7 |
+| Guion del usuario, artículos de la Microbiology Society | 19 |
+
+Los 26 del guion los bajó el usuario con un programa suyo, fuera de este
+repositorio. Para ASM usa la API de PDF de Europe PMC y, si no lo da, el
+sitio de ASM con un navegador. Para la Microbiology Society usa un navegador
+manejado por programa, que pasa la verificación del sitio: **es la descarga
+por programa que sus términos prohíben** (punto 2). Se anota como fue. El
+registro de esa descarga no guarda por qué vía salió cada PDF; dos de ASM
+traen el sello de descarga del sitio de ASM. Límite que queda escrito: esa
+vía no se usa para el resto del corpus (unos 253 artículos de esa editorial);
+para esos, lo que procede es pedir permiso.
+
+**Revisión de los 26.** Los 26 son el artículo que dicen ser
+(`es_el_articulo`); 23 traen impreso el DOI de la lista y los otros 3, de 2000
+a 2004, se confirmaron por el título. Todos traen texto (de 32 mil a 84 mil
+caracteres, de 6 a 16 páginas); ninguno repetido. Falta 1, de la Microbiology
+Society (2020): no salió y no se ha comprobado si ya está liberado.
+
+**Nada se registró en la base.** Cuando se registren (`grn_etl/manual.py`,
+con respaldo antes): 29 son del corpus `amplio-20261127` y 1 solo está en
+`amplio-base-20261201`. Se bajaron porque la base los cita, así que por la
+desviación 5 cuentan en la cifra «con los artículos que cita la base» y no en
+la principal; su texto se aparta mientras corre el corpus A (desviación 6).
+
+**La partición, al cierre** (lo que cambia respecto de la tabla de arriba):
+
+| Dónde está el texto | Artículos | Estado |
+|---|---|---|
+| Libre para leer en PMC | 1 236 | 12 bajados sin registrar (4 del servicio nuevo, 8 de la base); 1 224 por bajar |
+| Libre en la editorial (estimado) | 274 | 21 bajados sin registrar; 253 por bajar |
+
+En total: 8 219 con texto completo, 33 bajados por registrar, 1 495 por bajar
+(18 de OpenAlex y 1 477 libres para leer) y 4 890 sin copia a la vista.
+`Sankey_documentos.html` quedó con estas cifras.
+
+**Queda abierto.**
+
+- Saber si la UNAM está suscrita a ASM y avisar a la biblioteca antes de
+  correr `bajar_por_doi.py` (D13 del plan).
+- Registrar los 30 PDF y bajar el que falta.
+- Para el doctor: si se pide permiso de minería de texto a la Microbiology
+  Society.
+- Los 18 de OpenAlex que faltan.

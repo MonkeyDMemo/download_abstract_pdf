@@ -1,6 +1,6 @@
 # Plan al 8 de enero de 2027: más visual, página web, mejor desempeño y otra bacteria
 
-**Borrador del 13-dic-2026 (D8 a D12 agregadas el 14-dic; ver la bitácora de ese día), pendiente de
+**Borrador del 13-dic-2026 (D8 a D13 agregadas el 14-dic; ver la bitácora de ese día), pendiente de
 aprobación del usuario.** Nada de lo
 que cuesta dinero o cambia una regla de medición se lanza antes.
 
@@ -127,8 +127,8 @@ en OpenAlex y además está en PMC, cuenta como OpenAlex). Diagrama en
 | PDF abierto (Europe PMC 647, Unpaywall 299) | 946 | lo tenemos |
 | OpenAlex, ya registrado | 275 | lo tenemos |
 | OpenAlex, por bajar | 1,409 | al cierre del 14-dic: 1,359 registrados, 32 descartados, 18 por bajar |
-| Libre para leer en PMC | 1,236 | 4 por el servicio nuevo; 1,232 a mano (2 ya bajados) |
-| Libre en la editorial (estimado: Microbiology Society, más de 36 meses) | 274 | a mano (1 ya bajado) |
+| Libre para leer en PMC | 1,236 | 4 por el servicio nuevo; 1,232 a mano (8 ya bajados, sin registrar) |
+| Libre en la editorial (estimado: Microbiology Society, más de 36 meses) | 274 | a mano (21 ya bajados, sin registrar) |
 | Sin copia abierta localizada | 4,858 | suscripción o permiso |
 
 De los 1,820 que están en PMC, 584 tienen copia en OpenAlex: los que solo
@@ -141,13 +141,33 @@ salen a mano o con permiso bajan a 1,232.
   demás no hay vía por programa: en una muestra de 10, ni OAI-PMH («The
   document is unsupported for the given prefix»), ni BioC, ni Europe PMC dan
   el texto.
-- **D11:** de los 105 pendientes que cita la base, 37 son libres y se bajan a
-  mano (23 de Microbiology Society, liberados a los 36 meses; 14 de ASM, en
-  PMC). Lista en `Pendientes_gratis_a_mano.csv`, fuera del repositorio. Van a
-  `PDF_base_manual\` y se registran con `grn_etl/manual.py`.
-- **Por decidir con el doctor:** pedir a ASM permiso de minería de texto para
-  sus artículos (unos 1,075 del corpus), y si las oraciones de artículos
-  libres para leer pero sin licencia abierta pueden ir al jurado en la nube.
+- **D11:** de los 105 pendientes que cita la base, 37 son libres (23 de
+  Microbiology Society, liberados a los 36 meses; 14 de ASM, en PMC). Lista
+  en `Pendientes_gratis_a_mano.csv`, fuera del repositorio. **Al cierre del
+  14-dic:** 6 ya los teníamos, 30 están en `PDF_base_manual\` revisados y sin
+  registrar (29 del corpus amplio y 1 que solo está en el corpus con la
+  base), y falta 1. Se registran con `grn_etl/manual.py`, con respaldo antes.
+  Se bajaron porque la base los cita: cuentan en la cifra «con los artículos
+  que cita la base», no en la principal (desviación 5).
+- **D13:** bajar por DOI lo que la editorial permite. ASM registra en
+  Crossref una licencia de minería de texto no comercial para instituciones
+  suscriptoras y una liga para eso en cada artículo; su licencia de sitio
+  incluye el uso con herramientas de IA para investigación no comercial.
+  Guion `salidas/fuentes/bajar_por_doi.py` (fuera del repositorio; una
+  petición cada 6 segundos; se detiene al primer rechazo). **Antes de
+  correrlo:** confirmar que la UNAM está suscrita a ASM y avisar a la
+  biblioteca (los términos de BIDI prohíben la descarga sistemática). Solo
+  funciona desde la red de la UNAM. Alcance: 11 de los pendientes de la base
+  y unos 1,075 artículos de ASM del corpus.
+- **Lo que D13 no cubre:** la Microbiology Society prohíbe en sus términos la
+  descarga por programa y no declara licencia de minería (unos 253 artículos
+  libres para leer en el corpus): la vía es pedirle permiso. Wiley (23 de los
+  pendientes de la base) y Elsevier (20) tienen vía de minería propia, con
+  token y suscripción.
+- **Por decidir con el doctor:** si se escribe a la Microbiology Society, y
+  si las oraciones de artículos libres para leer pero sin licencia abierta
+  pueden ir al jurado en la nube (para ASM, su licencia de sitio lo
+  contempla si la UNAM está suscrita).
 
 **Nombres que el diccionario no tiene.** En un artículo que cita la base
 (2018), el resumen dice la regulación y la red no tiene ninguna relación de
@@ -230,6 +250,7 @@ del jurado desde el 7-dic).
 ## 8. Lo que depende de otros
 
 - Acceso de la UNAM a los 90 artículos de paga (D4).
+- Saber si la UNAM está suscrita a las revistas de ASM (D13).
 - Decisión del doctor: signo del jurado, flujo sin clasificador, y qué de la
   página puede ser público.
 - La anotación de la tanda 3 sigue sin llegar; el plan no depende de ella.
