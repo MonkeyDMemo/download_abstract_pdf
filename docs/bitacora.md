@@ -4478,3 +4478,49 @@ En total: 8 248 con texto completo, 4 bajados por registrar, 1 495 por bajar
 - Para el doctor: si se pide permiso de minería de texto a la Microbiology
   Society.
 - Los 18 de OpenAlex que faltan.
+
+## 14-dic-2026 (noche): la base curada como red
+
+El usuario pidió ver la base curada como red, con lo que la red del flujo
+recupera y lo que añade. El asesor, dueño de la base, dio su visto bueno (lo
+transmitió el usuario el 14-dic): el visor se genera en el servidor y se queda
+en la carpeta confidencial del contraste.
+
+**Qué se hizo.** `grn_verificacion/visor_golden.py`, con 11 pruebas sobre
+datos sintéticos (`test_visor_golden.py`).
+
+- **No abre la base.** Lee `cobertura_por_fila.tsv`, que el contraste ya deja
+  en la carpeta confidencial, y de la carpeta del flujo la red (`red.tsv`,
+  `red_evidencias.tsv`, `pares.jsonl`) y sus niveles (`red_juez.tsv`). Los
+  nombres de los genes salen del diccionario público del repositorio.
+- **Escribe un solo archivo,** `visor_golden.html`, siempre dentro de la
+  carpeta de `--confidencial`; se niega si esa carpeta cae en un repositorio y
+  no hay opción para mandarlo a otro lado. A la terminal salen solo conteos,
+  que pasan por `verificar_publicable`.
+- **Qué muestra.** Cada relación de la base en un color: recuperada, par
+  encontrado con la dirección al revés, a nuestro alcance (los dos genes
+  coinciden en una oración candidata) y fuera de alcance. Encima, las
+  relaciones de la red que la base no registra, de confianza alta (con
+  `--niveles` se agregan otros). Las filas por homología y las del artículo
+  excluido se pueden encender. Dos cifras arriba: «reproduce» (recuperadas
+  de las exigibles sin el estrato BioBERT) y «añade».
+- **Cómo se lee.** El mapa completo es una maraña, como se esperaba; lo útil
+  es elegir un regulador (lista ordenada por filas de la base, con su barra
+  de recuperadas, o el buscador): queda al centro con lo que regula a la
+  derecha y quien lo regula a la izquierda, y cada relación con su estado, su
+  signo en la base y en la red, su nivel y los artículos citados.
+
+```bash
+$PY -m grn_verificacion.visor_golden \
+    --confidencial $RAIZ/datos/contraste-derivadas/corrida31_run22_base \
+    --carpeta $RAIZ/flujo/corrida31_run22
+```
+
+**Probado** con una red inventada de 3 791 genes y 6 127 relaciones (se
+acomoda en 2 s) y revisado en el navegador: mapa, vecindario chico y grande,
+buscador, filtros. **No se ha corrido con la base:** el servidor corre solo
+`origin/main`, así que falta el push.
+
+**Regla.** `CLAUDE.md` dice que de la base solo salen conteos. El visor lleva
+filas: es un derivado confidencial, como `cobertura_por_fila.tsv`, y vive en
+la misma carpeta. `CLAUDE.md` no se tocó; falta anotar ahí la excepción.
