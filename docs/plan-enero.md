@@ -135,7 +135,12 @@ De los 1,820 que están en PMC, 584 tienen copia en OpenAlex: los que solo
 salen a mano o con permiso bajan a 1,232.
 
 - **D10:** cambiar la descarga de PDF de PMC al servicio nuevo (15 hoy; evita
-  1,800 errores por pasada).
+  1,800 errores por pasada). Los 15 son manuscritos de autor (licencia de
+  minería de texto) que `efetch` no entrega; su XML se bajó el 14-dic a
+  `datos/fulltext/pmc_nube/` (12 traen el cuerpo), sin registrar. Para los
+  demás no hay vía por programa: en una muestra de 10, ni OAI-PMH («The
+  document is unsupported for the given prefix»), ni BioC, ni Europe PMC dan
+  el texto.
 - **D11:** de los 105 pendientes que cita la base, 37 son libres y se bajan a
   mano (23 de Microbiology Society, liberados a los 36 meses; 14 de ASM, en
   PMC). Lista en `Pendientes_gratis_a_mano.csv`, fuera del repositorio. Van a
