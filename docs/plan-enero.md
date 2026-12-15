@@ -127,8 +127,8 @@ en OpenAlex y además está en PMC, cuenta como OpenAlex). Diagrama en
 | PDF abierto (Europe PMC 647, Unpaywall 299) | 946 | lo tenemos |
 | OpenAlex, ya registrado | 275 | lo tenemos |
 | OpenAlex, por bajar | 1,409 | al cierre del 14-dic: 1,359 registrados, 32 descartados, 18 por bajar |
-| Libre para leer en PMC | 1,236 | 4 por el servicio nuevo; 1,232 a mano (8 ya bajados, sin registrar) |
-| Libre en la editorial (estimado: Microbiology Society, más de 36 meses) | 274 | a mano (21 ya bajados, sin registrar) |
+| Libre para leer en PMC | 1,236 | 4 por el servicio nuevo; 1,232 a mano (8 ya registrados) |
+| Libre en la editorial (estimado: Microbiology Society, más de 36 meses) | 274 | a mano (21 ya registrados) |
 | Sin copia abierta localizada | 4,858 | suscripción o permiso |
 
 De los 1,820 que están en PMC, 584 tienen copia en OpenAlex: los que solo
@@ -144,11 +144,14 @@ salen a mano o con permiso bajan a 1,232.
 - **D11:** de los 105 pendientes que cita la base, 37 son libres (23 de
   Microbiology Society, liberados a los 36 meses; 14 de ASM, en PMC). Lista
   en `Pendientes_gratis_a_mano.csv`, fuera del repositorio. **Al cierre del
-  14-dic:** 6 ya los teníamos, 30 están en `PDF_base_manual\` revisados y sin
-  registrar (29 del corpus amplio y 1 que solo está en el corpus con la
-  base), y falta 1. Se registran con `grn_etl/manual.py`, con respaldo antes.
-  Se bajaron porque la base los cita: cuentan en la cifra «con los artículos
-  que cita la base», no en la principal (desviación 5).
+  14-dic:** 6 ya los teníamos, 30 quedaron registrados en la base (29 del
+  corpus amplio, que pasa a 8,248 con texto completo, y 1 que solo está en
+  el corpus con la base), y falta 1. Se bajaron porque la base los cita:
+  cuentan en la cifra «con los artículos que cita la base», no en la
+  principal (desviación 5). La corrida nueva tiene que apartarlos del corpus
+  A con `salidas/fuentes/apartar_del_A_manual_20261214.txt`. `grn_etl/manual.py`
+  no sirve como está (ver la bitácora del 14-dic); se registraron con un
+  guion aparte.
 - **D13:** bajar por DOI lo que la editorial permite. ASM registra en
   Crossref una licencia de minería de texto no comercial para instituciones
   suscriptoras y una liga para eso en cada artículo; su licencia de sitio

@@ -4422,20 +4422,50 @@ a 2004, se confirmaron por el título. Todos traen texto (de 32 mil a 84 mil
 caracteres, de 6 a 16 páginas); ninguno repetido. Falta 1, de la Microbiology
 Society (2020): no salió y no se ha comprobado si ya está liberado.
 
-**Nada se registró en la base.** Cuando se registren (`grn_etl/manual.py`,
-con respaldo antes): 29 son del corpus `amplio-20261127` y 1 solo está en
-`amplio-base-20261201`. Se bajaron porque la base los cita, así que por la
-desviación 5 cuentan en la cifra «con los artículos que cita la base» y no en
-la principal; su texto se aparta mientras corre el corpus A (desviación 6).
+**Registro en la base.** Los 30 quedaron registrados, con respaldo previo
+(`grn_respaldo_antes_manual_base_20261214.db`). Guion
+`salidas/fuentes/registrar_base_manual.py`: un `<pmid>.pdf` entra solo si ese
+artículo está en el corpus sin texto completo, pasa `es_el_articulo` con su
+título y trae impreso su DOI o su título completo. Pasaron 30 de 30. En
+`descargas` la fuente dice la vía (`manual` 3, `Zenodo` 1, `guion del
+usuario` 26) y la nota la detalla.
+
+- `amplio-20261127`: de 8 219 a **8 248 con texto completo (56.4 %)**; 29
+  artículos. `amplio-base-20261201`: de 8 225 a 8 255; los 29 y uno más.
+  `corpus verificar` da íntegros los dos.
+- Se bajaron porque la base los cita: por la desviación 5 cuentan en la cifra
+  «con los artículos que cita la base» y no en la principal. La lista
+  `apartar_del_A.txt` de la desviación 6 se calcula con una ventana de fechas
+  y no los ve; los 29 quedaron apuntados en
+  `salidas/fuentes/apartar_del_A_manual_20261214.txt` para apartar su texto
+  cuando corra el corpus A. **La corrida nueva tiene que leer esa lista.**
+- Ninguna corrida cambia.
+
+**`grn_etl/manual.py` no sirve como está** (no se tocó):
+
+1. `registrar` llama `.get` sobre una fila de SQLite y se detiene
+   (`'sqlite3.Row' object has no attribute 'get'`). Nunca se había usado: la
+   carpeta de PDF a mano estaba vacía.
+2. `emparejar` busca cada PDF entre todos los títulos pendientes y exige que
+   coincida con uno solo. Con este corpus los 30 salen «ambiguos»: un PDF
+   coincide con 518 de los 6 427 títulos, porque la regla «80 % de las
+   palabras del título en todo el texto» no distingue artículos del mismo
+   tema (las palabras están en la bibliografía).
+
+Lo segundo toca a OpenAlex: ahí `es_el_articulo` se aplica solo al título del
+artículo que se pidió, así que descarta lo que no es un artículo (32 de
+1 391), pero no notaría el PDF de otro artículo de *Pseudomonas*. No se midió
+si hay casos; la copia se pide por el identificador de la obra, así que se
+esperan pocos. Queda como revisión pendiente.
 
 **La partición, al cierre** (lo que cambia respecto de la tabla de arriba):
 
 | Dónde está el texto | Artículos | Estado |
 |---|---|---|
-| Libre para leer en PMC | 1 236 | 12 bajados sin registrar (4 del servicio nuevo, 8 de la base); 1 224 por bajar |
-| Libre en la editorial (estimado) | 274 | 21 bajados sin registrar; 253 por bajar |
+| Libre para leer en PMC | 1 236 | 8 registrados (de la base); 4 del servicio nuevo sin registrar; 1 224 por bajar |
+| Libre en la editorial (estimado) | 274 | 21 registrados (de la base); 253 por bajar |
 
-En total: 8 219 con texto completo, 33 bajados por registrar, 1 495 por bajar
+En total: 8 248 con texto completo, 4 bajados por registrar, 1 495 por bajar
 (18 de OpenAlex y 1 477 libres para leer) y 4 890 sin copia a la vista.
 `Sankey_documentos.html` quedó con estas cifras.
 
@@ -4443,7 +4473,8 @@ En total: 8 219 con texto completo, 33 bajados por registrar, 1 495 por bajar
 
 - Saber si la UNAM está suscrita a ASM y avisar a la biblioteca antes de
   correr `bajar_por_doi.py` (D13 del plan).
-- Registrar los 30 PDF y bajar el que falta.
+- Bajar el artículo que falta de los 37.
+- Corregir `grn_etl/manual.py` y revisar la regla de `es_el_articulo`.
 - Para el doctor: si se pide permiso de minería de texto a la Microbiology
   Society.
 - Los 18 de OpenAlex que faltan.
