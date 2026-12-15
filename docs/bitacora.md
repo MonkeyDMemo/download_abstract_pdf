@@ -4505,6 +4505,9 @@ datos sintéticos (`test_visor_golden.py`).
   excluido se pueden encender. Hay un filtro por signo (activa, reprime, sin
   signo): el de la base en sus relaciones y el de la red en las nuevas. Dos cifras arriba: «reproduce» (recuperadas
   de las exigibles sin el estrato BioBERT) y «añade».
+- **Vista 3D** del mapa completo (botón «Vista 3D»): gira sola o arrastrando,
+  dibujada a mano sobre el lienzo, sin bibliotecas. Sirve para mostrar, no
+  para leer: al elegir un gen se pasa al vecindario plano.
 - **Cómo se lee.** El mapa completo es una maraña, como se esperaba; lo útil
   es elegir un regulador (lista ordenada por filas de la base, con su barra
   de recuperadas, o el buscador): queda al centro con lo que regula a la

@@ -17,6 +17,9 @@ repositorio, no de la base.
 
 Confidencialidad
 ----------------
+El mapa completo tiene además una vista 3D (se gira arrastrando), dibujada a
+mano sobre el lienzo: sigue siendo un solo archivo sin bibliotecas.
+
 El HTML lleva las filas de la base (locus, signo y artículos citados): es un
 derivado confidencial, como `cobertura_por_fila.tsv`. Por eso se escribe
 siempre **dentro de la carpeta de `--confidencial`**, que tiene que estar
@@ -396,6 +399,8 @@ PLANTILLA = r"""<!DOCTYPE html>
   main { position: relative; min-width: 0; }
   canvas { display: block; width: 100%; height: 100vh; cursor: grab; }
   canvas.arrastra { cursor: grabbing; }
+  main.oscuro canvas { background: #0c0a22; }
+  main.oscuro #pie { background: rgba(12,10,34,.72); color: #c9c7e6; }
   #ctl { position: absolute; left: 12px; top: 12px; display: flex; gap: 6px; }
   #ctl button { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 12px;
     border-radius: 8px; border: 1px solid #c9ccd8; background: #fff; color: var(--tinta);
@@ -444,6 +449,8 @@ PLANTILLA = r"""<!DOCTYPE html>
   <canvas id="lienzo" aria-label="Red de la base curada"></canvas>
   <div id="ctl">
     <button id="b-mapa" type="button" hidden>← Mapa completo</button>
+    <button id="b-3d" type="button" aria-pressed="false">Vista 3D</button>
+    <button id="b-girar" type="button" hidden>Detener giro</button>
     <button id="b-ajustar" type="button">Ajustar</button>
     <button id="b-mas" type="button" aria-label="Acercar">＋</button>
     <button id="b-menos" type="button" aria-label="Alejar">−</button>
@@ -658,6 +665,112 @@ PLANTILLA = r"""<!DOCTYPE html>
   var pie = document.getElementById("pie"), tip = document.getElementById("tip");
   var cam = { k: 1, x: 0, y: 0 }, ancho = 0, alto = 0, dpr = 1;
   var elegido = null, ego = null;   // ego: {pos: {i: [x, y]}, rels: [...]}
+  // Vista 3D del mapa completo: mismo acomodo por fuerzas con una dimensión más, proyectado a
+  // mano sobre el lienzo (sin bibliotecas: el archivo no carga nada de internet).
+  var tres = { on: false, paso: 0, yaw: 0.6, pitch: -0.3, zoom: 1, R: 1, cuadro: 0,
+    gira: !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) };
+  var PASOS3 = 180;
+  var COLOR3 = { recuperada: "#3ddc97", al_reves: "#ffb84d", al_alcance: "#5aa2ff", fuera: "#8a90a8",
+    autorregulacion: "#8a90a8", nueva: "#a98bff", otra: "#5d6178" };
+  function en3d() { return tres.on && !ego; }
+  function color3(r) { return r.tipo === "n" ? COLOR3.nueva : r.capa !== "exigible" ? COLOR3.otra : COLOR3[r.est]; }
+  function sembrar3d() {
+    N.forEach(function (n) { n.X = n.x; n.Y = n.y; n.Z = (azar() - 0.5) * radio0; n.wx = 0; n.wy = 0; n.wz = 0; });
+  }
+  function medir3d() {
+    var m = 1; N.forEach(function (n) { if (!n.g) return; var d = Math.sqrt(n.X * n.X + n.Y * n.Y + n.Z * n.Z); if (d > m) m = d; });
+    tres.R = m;
+  }
+  function unPaso3d(alfa) {
+    var rej = {}, i, n, k;
+    for (i = 0; i < N.length; i++) {
+      n = N[i]; k = Math.floor(n.X / CELDA) + "," + Math.floor(n.Y / CELDA) + "," + Math.floor(n.Z / CELDA);
+      (rej[k] || (rej[k] = [])).push(n);
+    }
+    for (i = 0; i < N.length; i++) {
+      n = N[i];
+      var cx = Math.floor(n.X / CELDA), cy = Math.floor(n.Y / CELDA), cz = Math.floor(n.Z / CELDA);
+      for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) for (var dz = -1; dz <= 1; dz++) {
+        var c = rej[(cx + dx) + "," + (cy + dy) + "," + (cz + dz)]; if (!c) continue;
+        for (var j = 0; j < c.length; j++) {
+          var m = c[j]; if (m.i <= n.i) continue;
+          var ex = n.X - m.X, ey = n.Y - m.Y, ez = n.Z - m.Z, d2 = ex * ex + ey * ey + ez * ez;
+          if (d2 > CELDA * CELDA) continue;
+          if (d2 < 1) { ex = azar() - .5; ey = azar() - .5; ez = azar() - .5; d2 = 1; }
+          var f = 900 / d2 * alfa;
+          n.wx += ex * f; n.wy += ey * f; n.wz += ez * f; m.wx -= ex * f; m.wy -= ey * f; m.wz -= ez * f;
+        }
+      }
+    }
+    for (i = 0; i < R.length; i++) {
+      var r = R[i], a = N[r.s], b = N[r.t]; if (a === b) continue;
+      var sx = b.X - a.X, sy = b.Y - a.Y, sz = b.Z - a.Z, d = Math.sqrt(sx * sx + sy * sy + sz * sz) || 1;
+      var fu = (d - 46) / d * 0.035 * alfa;
+      a.wx += sx * fu; a.wy += sy * fu; a.wz += sz * fu; b.wx -= sx * fu; b.wy -= sy * fu; b.wz -= sz * fu;
+    }
+    for (i = 0; i < N.length; i++) {
+      n = N[i]; n.wx -= n.X * 0.006 * alfa; n.wy -= n.Y * 0.006 * alfa; n.wz -= n.Z * 0.006 * alfa;
+      n.wx *= 0.82; n.wy *= 0.82; n.wz *= 0.82;
+      var vel = Math.sqrt(n.wx * n.wx + n.wy * n.wy + n.wz * n.wz);
+      if (vel > 40) { n.wx *= 40 / vel; n.wy *= 40 / vel; n.wz *= 40 / vel; }
+      n.X += n.wx; n.Y += n.wy; n.Z += n.wz;
+    }
+  }
+  function acomodar3d() {
+    var t0 = performance.now();
+    while (tres.paso < PASOS3 && performance.now() - t0 < 14) { unPaso3d(1 - 0.85 * tres.paso / PASOS3); tres.paso++; }
+    medir3d();
+    if (en3d()) pintar();
+    if (tres.paso < PASOS3) setTimeout(acomodar3d, 0);
+  }
+  function pintar3d() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, ancho, alto);
+    var cy = Math.cos(tres.yaw), sy = Math.sin(tres.yaw), cp = Math.cos(tres.pitch), sp = Math.sin(tres.pitch);
+    var Dc = tres.R * 2.6, base = Math.min(ancho, alto) * 0.46 / tres.R * tres.zoom, i, n, r, a, b;
+    for (i = 0; i < N.length; i++) {
+      n = N[i]; n.v3 = false; if (!n.g) continue;
+      var x1 = n.X * cy + n.Z * sy, z1 = -n.X * sy + n.Z * cy, y1 = n.Y * cp - z1 * sp, z2 = n.Y * sp + z1 * cp, d = Dc + z2;
+      if (d < Dc * 0.12) continue;
+      var f = Dc / d; n.sx = ancho / 2 + x1 * base * f; n.sy = alto / 2 + y1 * base * f; n.sz = z2; n.sf = f; n.v3 = true;
+      n.st = Math.max(0, Math.min(1, (z2 + tres.R) / (2 * tres.R)));   // 0 cerca, 1 lejos
+    }
+    var lotes = {}, rv = 0;
+    for (i = 0; i < R.length; i++) {
+      r = R[i]; if (!seVe(r)) continue; rv++;
+      a = N[r.s]; b = N[r.t]; if (a === b || !a.v3 || !b.v3) continue;
+      var t = (a.st + b.st) / 2, k = (t < 0.4 ? 0 : t < 0.6 ? 1 : 2) + color3(r);
+      (lotes[k] || (lotes[k] = [])).push(r);
+    }
+    ctx.globalCompositeOperation = "lighter";
+    var orden = [COLOR3.nueva, COLOR3.otra, COLOR3.fuera, COLOR3.al_alcance, COLOR3.al_reves, COLOR3.recuperada];
+    [2, 1, 0].forEach(function (banda) {
+      orden.forEach(function (c, q) {
+        var lote = lotes[banda + c]; if (!lote || orden.indexOf(c) !== q) return;
+        ctx.strokeStyle = c; ctx.globalAlpha = [0.6, 0.3, 0.13][banda] * (c === COLOR3.nueva ? 0.6 : 1);
+        ctx.lineWidth = [1.25, 0.85, 0.55][banda]; ctx.beginPath();
+        lote.forEach(function (r) { a = N[r.s]; b = N[r.t]; ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); });
+        ctx.stroke();
+      });
+    });
+    ctx.globalCompositeOperation = "source-over";
+    var vis = N.filter(function (n) { return n.v3; }).sort(function (a, b) { return b.sz - a.sz; }), rotulos = [];
+    vis.forEach(function (n) {
+      n.sr = Math.max(0.9, radio(n) * n.sf * Math.sqrt(tres.zoom) * 0.75);
+      ctx.globalAlpha = 0.28 + 0.72 * (1 - n.st);
+      ctx.beginPath(); ctx.arc(n.sx, n.sy, n.sr, 0, 6.2832);
+      ctx.fillStyle = n.tf ? "#f4f2ff" : "#9296bd"; ctx.fill();
+      if (n.sr > 6 && n.st < 0.62) rotulos.push(n);
+    });
+    ctx.globalAlpha = 1; ctx.font = '12px "Segoe UI", system-ui, sans-serif'; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    rotulos.sort(function (a, b) { return b.sr - a.sr; }).slice(0, 70).forEach(function (n) {
+      ctx.globalAlpha = 0.55 + 0.45 * (1 - n.st);
+      ctx.lineWidth = 3; ctx.strokeStyle = "rgba(12,10,34,.85)"; ctx.strokeText(etiqueta(n), n.sx + n.sr + 4, n.sy);
+      ctx.fillStyle = "#ffffff"; ctx.fillText(etiqueta(n), n.sx + n.sr + 4, n.sy);
+    });
+    ctx.globalAlpha = 1;
+    pie.textContent = fmt(vis.length) + " genes · " + fmt(rv) + " relaciones" + (tres.paso < PASOS3 ? " · acomodando…" : "") +
+      " · arrastrar: girar · rueda: acercar · clic: elegir un gen";
+  }
   function medir() {
     dpr = window.devicePixelRatio || 1; ancho = lienzo.clientWidth; alto = lienzo.clientHeight;
     lienzo.width = Math.round(ancho * dpr); lienzo.height = Math.round(alto * dpr);
@@ -665,6 +778,7 @@ PLANTILLA = r"""<!DOCTYPE html>
   function pos(n) { return ego ? ego.pos[n.i] : [n.x, n.y]; }
   function radio(n) { return 2.4 + Math.min(Math.sqrt(n.g) * 0.9, 11); }
   function ajustar() {
+    if (en3d()) { tres.zoom = 1; return; }
     var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, hay = false;
     N.forEach(function (n) {
       if (ego ? !ego.pos[n.i] : !n.g) return;
@@ -689,6 +803,7 @@ PLANTILLA = r"""<!DOCTYPE html>
     } else { ctx.arc(px - ux * 3, py - uy * 3, 3, 0, 6.2832); ctx.fill(); }
   }
   function pintar() {
+    if (en3d()) { pintar3d(); return; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, ancho, alto);
     ctx.setTransform(dpr * cam.k, 0, 0, dpr * cam.k, dpr * cam.x, dpr * cam.y);
     var rels = ego ? ego.rels : R, i, r, a, b, grupos = {};
@@ -829,18 +944,47 @@ PLANTILLA = r"""<!DOCTYPE html>
     elegido = i; ego = armarEgo(i);
     document.getElementById("b-mapa").hidden = false;
     Object.keys(botonReg).forEach(function (k) { botonReg[k].classList.toggle("sel", +k === i); });
-    mostrar(i); ajustar(); pintar();
+    vestir(); mostrar(i); ajustar(); pintar();
   }
   function soltar() {
     elegido = null; ego = null; document.getElementById("b-mapa").hidden = true;
     Object.keys(botonReg).forEach(function (k) { botonReg[k].classList.remove("sel"); });
     detalle.innerHTML = '<p class="vacio">Elige un gen en el mapa, en la lista de reguladores o con el buscador para ver sus relaciones una por una.</p>';
-    ajustar(); pintar();
+    vestir(); if (!tres.on) ajustar(); pintar(); girar();
   }
+  // ---------- vista 3D: botones y giro
+  var b3 = document.getElementById("b-3d"), bGirar = document.getElementById("b-girar");
+  function vestir() {
+    lienzo.parentNode.classList.toggle("oscuro", en3d());
+    b3.textContent = tres.on ? "Vista plana" : "Vista 3D"; b3.setAttribute("aria-pressed", tres.on ? "true" : "false");
+    bGirar.hidden = !en3d(); bGirar.textContent = tres.gira ? "Detener giro" : "Girar";
+  }
+  function girar() {
+    if (tres.cuadro) return;
+    (function cuadro() {
+      tres.cuadro = 0;
+      if (!en3d() || !tres.gira || arrastre) return;
+      tres.yaw += 0.0028; pintar(); tres.cuadro = requestAnimationFrame(cuadro);
+    })();
+  }
+  b3.addEventListener("click", function () {
+    tres.on = !tres.on;
+    if (tres.on && !tres.paso) { sembrar3d(); medir3d(); setTimeout(acomodar3d, 0); }
+    vestir(); if (!en3d()) ajustar(); pintar(); girar();
+  });
+  bGirar.addEventListener("click", function () { tres.gira = !tres.gira; vestir(); girar(); });
 
   // ---------- ratón y teclado
   function bajo(mx, my) {
     var mejor = null, dm = 1e9;
+    if (en3d()) {
+      N.forEach(function (n) {
+        if (!n.v3) return;
+        var dx = n.sx - mx, dy = n.sy - my, d = dx * dx + dy * dy, lim = Math.max(8, n.sr + 4);
+        if (d < lim * lim && d < dm) { dm = d; mejor = n; }
+      });
+      return mejor;
+    }
     N.forEach(function (n) {
       if (ego ? !ego.pos[n.i] : !n.g) return;
       var p = pos(n), dx = p[0] * cam.k + cam.x - mx, dy = p[1] * cam.k + cam.y - my, d = dx * dx + dy * dy;
@@ -850,12 +994,16 @@ PLANTILLA = r"""<!DOCTYPE html>
     return mejor;
   }
   var arrastre = null;
-  lienzo.addEventListener("mousedown", function (e) { arrastre = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, movio: false }; lienzo.classList.add("arrastra"); });
+  lienzo.addEventListener("mousedown", function (e) { arrastre = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, yaw: tres.yaw, pitch: tres.pitch, movio: false }; lienzo.classList.add("arrastra"); });
   window.addEventListener("mousemove", function (e) {
     var c = lienzo.getBoundingClientRect();
     if (arrastre) {
       var dx = e.clientX - arrastre.x, dy = e.clientY - arrastre.y;
       if (Math.abs(dx) + Math.abs(dy) > 3) arrastre.movio = true;
+      if (en3d()) {
+        tres.yaw = arrastre.yaw + dx * 0.006; tres.pitch = Math.max(-1.5, Math.min(1.5, arrastre.pitch + dy * 0.006));
+        pintar(); return;
+      }
       cam.x = arrastre.cx + dx; cam.y = arrastre.cy + dy; pintar(); return;
     }
     if (e.target !== lienzo) { tip.style.display = "none"; return; }
@@ -867,11 +1015,13 @@ PLANTILLA = r"""<!DOCTYPE html>
   window.addEventListener("mouseup", function (e) {
     if (!arrastre) return;
     var a = arrastre; arrastre = null; lienzo.classList.remove("arrastra");
+    if (a.movio && en3d() && tres.gira) { tres.gira = false; vestir(); }   // quien gira a mano, manda
     if (a.movio || e.target !== lienzo) return;
     var c = lienzo.getBoundingClientRect(), n = bajo(e.clientX - c.left, e.clientY - c.top);
     if (n) elegir(n.i);
   });
   function acercar(f, mx, my) {
+    if (en3d()) { tres.zoom = Math.max(0.3, Math.min(14, tres.zoom * f)); pintar(); return; }
     var k = Math.max(0.03, Math.min(8, cam.k * f));
     cam.x = mx - (mx - cam.x) * k / cam.k; cam.y = my - (my - cam.y) * k / cam.k; cam.k = k; pintar();
   }
@@ -896,7 +1046,7 @@ PLANTILLA = r"""<!DOCTYPE html>
     if (paso < PASOS) setTimeout(animar, 0);
   }
   ajustar(); pintar(); setTimeout(animar, 0);
-  window.__vg = { elegir: elegir, soltar: soltar, nodos: N.length, relaciones: R.length,
+  window.__vg = { tres: tres, elegir: elegir, soltar: soltar, nodos: N.length, relaciones: R.length,
     listo: function () { return paso >= PASOS; }, indice: function (s) { for (var i = 0; i < N.length; i++) if (N[i].locus === s || N[i].sim === s) return i; return -1; } };
 })();
 </script>
