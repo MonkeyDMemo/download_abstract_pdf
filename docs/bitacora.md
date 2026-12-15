@@ -4328,3 +4328,25 @@ una comprobación: artículos de la Microbiology Society con más de 36 meses.
   licencia abierta pueden ir al jurado en la nube; si se pide a ASM permiso de
   minería de texto; qué de la página web puede ser público.
 - Cambiar la descarga de PMC al servicio nuevo (D10).
+
+**Cierre del día (14-dic, noche).** La descarga de OpenAlex terminó salvo 18:
+1 391 PDF bajados de 1 409 (el usuario compró US$10 de saldo prepagado en
+OpenAlex; el resto salió del dólar gratuito). Convertidos con `grn_pdf` y
+registrados con `grn_etl.openalex registrar`: **1 359 registrados, 32
+descartados** por `es_el_articulo`. Respaldo previo:
+`grn_respaldo_antes_openalex_amplio_20261214.db`. El corpus `amplio-20261127`
+pasa de 6 860 a **8 219 artículos con texto completo (46.9 % → 56.2 %)**; sin
+texto completo quedan 6 418. `corpus verificar` lo da íntegro. De los
+registrados, 565 estaban en PMC sin texto descargable y 10 son de los
+pendientes que cita la base. Ninguna corrida cambia: los PDF nuevos entran en
+la corrida de D3.
+
+Del servicio nuevo de PMC se bajó el XML de los 15 artículos que tiene (son
+manuscritos de autor; 12 traen el cuerpo), a `datos/fulltext/pmc_nube/`, sin
+registrar. Para el resto de PMC no hay vía por programa: en una muestra de 10,
+ni OAI-PMH, ni BioC, ni Europe PMC dan el texto.
+
+`salidas/fuentes/openalex_amplio.py` suma el saldo prepagado al presupuesto:
+`bajar_corpus` se detiene con la cabecera `X-RateLimit-Remaining-USD`, que
+solo cuenta el dólar del día; el prepago viene en
+`X-RateLimit-Prepaid-Remaining-USD`.

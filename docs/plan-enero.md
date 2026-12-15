@@ -126,7 +126,7 @@ en OpenAlex y además está en PMC, cuenta como OpenAlex). Diagrama en
 | XML de PMC | 5,639 | lo tenemos |
 | PDF abierto (Europe PMC 647, Unpaywall 299) | 946 | lo tenemos |
 | OpenAlex, ya registrado | 275 | lo tenemos |
-| OpenAlex, por bajar | 1,409 | 193 bajados el 14-dic, sin registrar |
+| OpenAlex, por bajar | 1,409 | al cierre del 14-dic: 1,359 registrados, 32 descartados, 18 por bajar |
 | Libre para leer en PMC | 1,236 | 4 por el servicio nuevo; 1,232 a mano (2 ya bajados) |
 | Libre en la editorial (estimado: Microbiology Society, más de 36 meses) | 274 | a mano (1 ya bajado) |
 | Sin copia abierta localizada | 4,858 | suscripción o permiso |
